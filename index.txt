@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadence — Daily, Weekly & Monthly Task Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-hover {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.1);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Brand -->
+            <button id="brandBtn" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight text-slate-900 leading-none block">Cadence</span>
+                    <span class="text-[11px] font-medium text-slate-500 leading-tight hidden sm:block">Routine & Task Stats</span>
+                </div>
+            </button>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <span id="todayLabel" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full"></span>
+
+                <!-- Cloud Sync Status Button -->
+                <button id="cloudStatusBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition" title="Cloud Sync Status">
+                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloudStatusText" class="hidden sm:inline">Connecting...</span>
+                </button>
+
+                <!-- Phone Reminder Bell Button -->
+                <button id="headerReminderBtn" onclick="openReminderModal()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200 text-sm font-semibold px-2.5 sm:px-3.5 py-2 rounded-xl shadow-sm transition" title="Set Phone Check-in Reminder">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                    </svg>
+                    <span class="hidden md:inline">Remind Me</span>
+                </button>
+
+                <!-- New Task Button -->
+                <button id="newTaskBtn" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    <span>New Task</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- VIEW 1: DASHBOARD & TASK GRID -->
+        <section id="dashboardView" class="fade-in space-y-6">
+            <!-- Summary Hero: ONLY Total Check-ins + Phone Check-in Reminder Control Bar -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4" id="summaryStatsGrid">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Filter Tabs & Search -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-2xl overflow-x-auto no-scrollbar w-full sm:w-auto" role="tablist">
+                    <button data-filter="all" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap">All Tasks</button>
+                    <button data-filter="daily" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap">Daily</button>
+                    <button data-filter="weekly" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap">Weekly</button>
+                    <button data-filter="monthly" class="filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap">Monthly</button>
+                </div>
+
+                <div class="relative w-full sm:w-64">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input id="searchInput" type="text" placeholder="Search tasks..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+                </div>
+            </div>
+
+            <!-- Tasks Grid -->
+            <div id="tasksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300">
+                <div class="text-4xl mb-3">📋</div>
+                <h3 class="text-lg font-semibold text-slate-800">No tasks found</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-5">Try switching your filter or create a new task to start tracking.</p>
+                <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+                    <span>+ Create First Task</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: DEDICATED INDIVIDUAL TASK SCREEN -->
+        <section id="detailView" class="hidden fade-in space-y-6">
+            <!-- Back Navigation & Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button id="backBtn" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 px-3.5 py-2 rounded-xl transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                    </svg>
+                    Back to Dashboard
+                </button>
+
+                <div class="flex items-center gap-2">
+                    <button id="editDetailBtn" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-3.5 py-2 rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+                        </svg>
+                        Edit
+                    </button>
+                    <button id="deleteDetailBtn" class="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 px-3.5 py-2 rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                        </svg>
+                        Delete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dedicated Task Content Container -->
+            <div id="detailContent">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+        Cadence automatically mirrors your tasks locally and syncs to the cloud in real time when connected.
+    </footer>
+
+    <!-- Add / Edit Task Modal -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md my-auto overflow-hidden fade-in">
+            <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Create New Task</h2>
+                <button id="closeModalBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="taskForm" class="p-6 space-y-5">
+                <input type="hidden" id="taskIdInput">
+
+                <!-- Title -->
+                <div>
+                    <label for="taskTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Task Name</label>
+                    <input id="taskTitleInput" required maxlength="60" type="text" placeholder="e.g., Morning Workout, Read 20 Pages..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="taskDescInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Notes / Goal (Optional)</label>
+                    <textarea id="taskDescInput" rows="2" maxlength="180" placeholder="Add a short description or target for this task..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition resize-none"></textarea>
+                </div>
+
+                <!-- Frequency -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Frequency</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="frequency" value="daily" class="peer sr-only" checked>
+                            <div class="text-center py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Daily</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="frequency" value="weekly" class="peer sr-only">
+                            <div class="text-center py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Weekly</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="frequency" value="monthly" class="peer sr-only">
+                            <div class="text-center py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition">Monthly</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Target Percentage -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="taskTargetInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Target Percentage (%)</label>
+                        <span id="taskTargetDisplay" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">80%</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input id="taskTargetRange" type="range" min="1" max="100" value="80" class="flex-1 accent-indigo-600 cursor-pointer">
+                        <input id="taskTargetInput" type="number" min="1" max="100" value="80" required class="w-20 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+                    </div>
+                </div>
+
+                <!-- Icon / Graphic Picker -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Task Graphic / Icon</label>
+                    <div id="emojiPicker" class="grid grid-cols-8 gap-1.5 bg-slate-50 p-2 rounded-2xl border border-slate-200/80"></div>
+                </div>
+
+                <!-- Color Theme Picker -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Accent Color</label>
+                    <div id="colorPicker" class="flex items-center gap-2.5 flex-wrap"></div>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="cancelModalBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (No native confirm()) -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 text-center fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Delete Task?</h3>
+            <p class="text-sm text-slate-500 mt-1.5 mb-6">This will permanently remove <span id="deleteTaskName" class="font-semibold text-slate-700"></span> and all of its completion history.</p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+                <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phone Check-in Reminder Modal -->
+    <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg my-auto overflow-hidden fade-in">
+            <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 leading-tight">Phone Check-in Reminder</h2>
+                        <p class="text-xs text-slate-500">Get pinged on your phone to check in with Cadence</p>
+                    </div>
+                </div>
+                <button id="closeReminderModalBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Shared Schedule & Message -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="reminderTimeInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Check-in Time</label>
+                            <input id="reminderTimeInput" type="time" value="08:00" class="w-full px-3.5 py-2 bg-white rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label for="reminderFreqInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Repeat Frequency</label>
+                            <select id="reminderFreqInput" class="w-full px-3.5 py-2 bg-white rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="reminderMessageInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Reminder Message</label>
+                        <input id="reminderMessageInput" type="text" maxlength="160" placeholder="Time to check in with your Cadence tasks!" class="w-full px-3.5 py-2 bg-white rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Method A: Browser / Phone Notification -->
+                <div class="rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">1. Browser / Phone Notification</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Fires automatically at your scheduled time when the app is open in a tab.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+                            <input id="reminderEnabledToggle" type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="enableNotifyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                            Enable Notification Permission
+                        </button>
+                        <button id="testNotifyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+                            Send Test Notification
+                        </button>
+                        <span id="notifyPermissionBadge" class="text-[11px] font-semibold text-slate-500"></span>
+                    </div>
+                </div>
+
+                <!-- Method B: Recurring Calendar Alert (.ics) -->
+                <div class="rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">2. Recurring Calendar Alert (.ics)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Download a repeating event with a 0-minute alert for iPhone/Apple Calendar, Android, or Google Calendar. Works even when the app is closed.</p>
+                    </div>
+                    <button id="downloadIcsBtn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                        </svg>
+                        Download .ics Reminder
+                    </button>
+                </div>
+
+                <!-- Method C: Quick Text / Email to Phone -->
+                <div class="rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">3. Quick Text / Email to Phone</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Send yourself a pre-filled check-in reminder via SMS, email, or copy the message.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input id="reminderPhoneInput" type="tel" placeholder="Phone number (optional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                        <input id="reminderEmailInput" type="email" placeholder="Email address (optional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a id="smsReminderLink" href="sms:" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/70 transition">
+                            Open SMS Reminder
+                        </a>
+                        <a id="emailReminderLink" href="mailto:" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200/70 transition">
+                            Open Email Reminder
+                        </a>
+                        <button id="copyReminderMsgBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Copy Check-in Message
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Save / Close Footer -->
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button id="saveReminderBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cloud Sync Info Modal -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Cloud Sync Status</h3>
+                <button id="closeCloudModalBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600">
+                <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <span id="cloudModalDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="cloudModalStateText" class="font-semibold text-slate-800">Local Mode</span>
+                </div>
+                <p id="cloudModalDesc" class="text-xs text-slate-500 leading-relaxed">
+                    Your tasks and reminder settings are mirrored to your browser's local storage and sync automatically to Firebase Firestore whenever a cloud environment is active.
+                </p>
+                <div id="cloudUserIdWrap" class="hidden pt-1">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Active User ID</span>
+                    <code id="cloudUserIdText" class="block text-[11px] bg-slate-100 text-slate-700 p-2 rounded-xl break-all"></code>
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end">
+                <button id="okCloudModalBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl">
+        <span id="toastIcon">✅</span>
+        <span id="toastText">Saved</span>
+    </div>
+
+    <!-- Main Application Script (Module for Firebase Cloud Sync + Full App Logic) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =====================================================================
+           CONFIGURATION & CONSTANTS
+        ===================================================================== */
+        const STORAGE_KEY = 'cadence_task_tracker_v3';
+        const REMINDER_STORAGE_KEY = 'cadence_reminder_settings_v1';
+
+        const DEFAULT_REMINDER_SETTINGS = {
+            enabled: false,
+            time: '08:00',
+            frequency: 'daily',
+            message: 'Time to check in with your Cadence tasks!',
+            phone: '',
+            email: '',
+            lastFiredDate: ''
+        };
+
+        const EMOJIS = [
+            '💪', '📚', '💧', '🧘', '🏃', '✍️', '🧹', '💻',
+            '🥗', '🎯', '🛌', '🎸', '🌱', '💰', '📞', '🎨'
+        ];
+
+        const COLOR_THEMES = {
+            indigo:  { name: 'Indigo',  hex: '#4f46e5', bg: 'bg-indigo-50',  text: 'text-indigo-600',  ring: 'stroke-indigo-600',  bar: 'bg-indigo-600',  border: 'border-indigo-200',  solid: 'bg-indigo-600' },
+            emerald: { name: 'Emerald', hex: '#059669', bg: 'bg-emerald-50', text: 'text-emerald-600', ring: 'stroke-emerald-500', bar: 'bg-emerald-500', border: 'border-emerald-200', solid: 'bg-emerald-600' },
+            amber:   { name: 'Amber',   hex: '#d97706', bg: 'bg-amber-50',   text: 'text-amber-600',   ring: 'stroke-amber-500',   bar: 'bg-amber-500',   border: 'border-amber-200',   solid: 'bg-amber-500' },
+            rose:    { name: 'Rose',    hex: '#e11d48', bg: 'bg-rose-50',    text: 'text-rose-600',    ring: 'stroke-rose-500',    bar: 'bg-rose-500',    border: 'border-rose-200',    solid: 'bg-rose-600' },
+            sky:     { name: 'Sky',     hex: '#0284c7', bg: 'bg-sky-50',     text: 'text-sky-600',     ring: 'stroke-sky-500',     bar: 'bg-sky-500',     border: 'border-sky-200',     solid: 'bg-sky-600' },
+            violet:  { name: 'Violet',  hex: '#7c3aed', bg: 'bg-violet-50',  text: 'text-violet-600',  ring: 'stroke-violet-600',  bar: 'bg-violet-600',  border: 'border-violet-200',  solid: 'bg-violet-600' }
+        };
+
+        /* =====================================================================
+           DATE & PERIOD HELPERS
+        ===================================================================== */
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function formatDateKey(date) {
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+        }
+
+        function getStartOfWeek(date) {
+            const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const day = d.getDay();
+            const diff = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diff);
+            return d;
+        }
+
+        function formatMonthKey(date) {
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+        }
+
+        function getCurrentPeriodKey(frequency) {
+            const now = new Date();
+            if (frequency === 'daily') return formatDateKey(now);
+            if (frequency === 'weekly') return formatDateKey(getStartOfWeek(now));
+            return formatMonthKey(now);
+        }
+
+        function getPeriodsForTask(frequency) {
+            const periods = [];
+            const now = new Date();
+
+            if (frequency === 'daily') {
+                for (let i = 29; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                    periods.push({
+                        key: formatDateKey(d),
+                        label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                        shortLabel: d.getDate(),
+                        subLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
+                        isCurrent: i === 0
+                    });
+                }
+            } else if (frequency === 'weekly') {
+                const startOfCurrent = getStartOfWeek(now);
+                for (let i = 11; i >= 0; i--) {
+                    const d = new Date(startOfCurrent.getFullYear(), startOfCurrent.getMonth(), startOfCurrent.getDate() - i * 7);
+                    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6);
+                    periods.push({
+                        key: formatDateKey(d),
+                        label: `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+                        shortLabel: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                        subLabel: i === 0 ? 'This wk' : `${i}w ago`,
+                        isCurrent: i === 0
+                    });
+                }
+            } else {
+                for (let i = 11; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    periods.push({
+                        key: formatMonthKey(d),
+                        label: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                        shortLabel: d.toLocaleDateString('en-US', { month: 'short' }),
+                        subLabel: d.getFullYear(),
+                        isCurrent: i === 0
+                    });
+                }
+            }
+            return periods;
+        }
+
+        function getPeriodUnitLabel(frequency) {
+            if (frequency === 'daily') return { singular: 'day', plural: 'days', window: '30 days' };
+            if (frequency === 'weekly') return { singular: 'week', plural: 'weeks', window: '12 weeks' };
+            return { singular: 'month', plural: 'months', window: '12 months' };
+        }
+
+        function getYTDPeriodKeys(frequency) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const keys = [];
+
+            if (frequency === 'daily') {
+                const cursor = new Date(year, 0, 1);
+                const today = new Date(year, now.getMonth(), now.getDate());
+                while (cursor <= today) {
+                    keys.push(formatDateKey(cursor));
+                    cursor.setDate(cursor.getDate() + 1);
+                }
+            } else if (frequency === 'weekly') {
+                const firstWeekStart = getStartOfWeek(new Date(year, 0, 1));
+                const currentWeekStart = getStartOfWeek(now);
+                const cursor = new Date(firstWeekStart.getTime());
+                while (cursor <= currentWeekStart) {
+                    keys.push(formatDateKey(cursor));
+                    cursor.setDate(cursor.getDate() + 7);
+                }
+            }
+            return keys;
+        }
+
+        /* =====================================================================
+           STATISTICS CALCULATION
+        ===================================================================== */
+        function computeTaskStats(task) {
+            const periods = getPeriodsForTask(task.frequency);
+            const completedSet = new Set(task.completedPeriods || []);
+            const targetPercentage = (typeof task.targetPercentage === 'number' && !Number.isNaN(task.targetPercentage))
+                ? Math.min(100, Math.max(1, Math.round(task.targetPercentage)))
+                : 80;
+
+            const completedInWindow = periods.filter(p => completedSet.has(p.key)).length;
+            const totalWindow = periods.length;
+            const percentage = totalWindow === 0 ? 0 : Math.round((completedInWindow / totalWindow) * 100);
+            const isTargetMet = percentage >= targetPercentage;
+
+            let streak = 0;
+            let idx = periods.length - 1;
+            if (!completedSet.has(periods[idx].key)) idx--;
+            while (idx >= 0 && completedSet.has(periods[idx].key)) {
+                streak++;
+                idx--;
+            }
+
+            const currentKey = getCurrentPeriodKey(task.frequency);
+            const isCompletedNow = completedSet.has(currentKey);
+
+            let ytd = null;
+            if (task.frequency === 'daily' || task.frequency === 'weekly') {
+                const ytdKeys = getYTDPeriodKeys(task.frequency);
+                const ytdCompleted = ytdKeys.filter(k => completedSet.has(k)).length;
+                const ytdTotal = ytdKeys.length;
+                const ytdPct = ytdTotal === 0 ? 0 : Number(((ytdCompleted / ytdTotal) * 100).toFixed(1));
+                ytd = {
+                    completed: ytdCompleted,
+                    total: ytdTotal,
+                    percentage: ytdPct,
+                    percentageText: `${ytdPct.toFixed(1)}%`,
+                    isTargetMet: ytdPct >= targetPercentage,
+                    unitShort: task.frequency === 'daily' ? 'days' : 'wks',
+                    year: new Date().getFullYear()
+                };
+            }
+
+            return {
+                periods,
+                completedInWindow,
+                totalWindow,
+                totalAllTime: completedSet.size,
+                percentage,
+                targetPercentage,
+                isTargetMet,
+                streak,
+                isCompletedNow,
+                currentKey,
+                ytd
+            };
+        }
+
+        /* =====================================================================
+           DEFAULT SAMPLE DATA (Realistic 2026 History for YTD)
+        ===================================================================== */
+        function buildSampleTasks() {
+            const dailyYTD = getYTDPeriodKeys('daily');
+            const weeklyYTD = getYTDPeriodKeys('weekly');
+            const monthlyPeriods = getPeriodsForTask('monthly');
+
+            const pickByRate = (arr, rate, seed) =>
+                arr.filter((_, i) => (((i * 37 + seed * 17) % 100) / 100) < rate);
+            const pick = (arr, indices) => indices.map(i => arr[i]?.key).filter(Boolean);
+
+            return [
+                {
+                    id: 'sample-1',
+                    title: 'Morning Workout',
+                    description: '30 minutes of strength training, cardio, or brisk walking before starting work.',
+                    frequency: 'daily',
+                    emoji: '💪',
+                    color: 'indigo',
+                    targetPercentage: 75,
+                    completedPeriods: pickByRate(dailyYTD, 0.78, 1)
+                },
+                {
+                    id: 'sample-2',
+                    title: 'Read 20 Pages',
+                    description: 'Unplug before bed and read fiction or non-fiction for at least 20 pages.',
+                    frequency: 'daily',
+                    emoji: '📚',
+                    color: 'emerald',
+                    targetPercentage: 80,
+                    completedPeriods: pickByRate(dailyYTD, 0.65, 2)
+                },
+                {
+                    id: 'sample-3',
+                    title: 'Drink 8 Glasses of Water',
+                    description: 'Stay hydrated throughout the day with a full bottle at the desk.',
+                    frequency: 'daily',
+                    emoji: '💧',
+                    color: 'sky',
+                    targetPercentage: 80,
+                    completedPeriods: pickByRate(dailyYTD, 0.86, 3)
+                },
+                {
+                    id: 'sample-4',
+                    title: 'Weekly Home Reset',
+                    description: 'Tidy living spaces, change sheets, and plan groceries for the week ahead.',
+                    frequency: 'weekly',
+                    emoji: '🧹',
+                    color: 'amber',
+                    targetPercentage: 80,
+                    completedPeriods: pickByRate(weeklyYTD, 0.82, 4)
+                },
+                {
+                    id: 'sample-5',
+                    title: 'Deep Focus Review',
+                    description: 'Review calendar, clear inbox, and set top 3 priorities for next week.',
+                    frequency: 'weekly',
+                    emoji: '🎯',
+                    color: 'violet',
+                    targetPercentage: 85,
+                    completedPeriods: pickByRate(weeklyYTD, 0.71, 5)
+                },
+                {
+                    id: 'sample-6',
+                    title: 'Monthly Budget Check',
+                    description: 'Reconcile expenses, check savings goals, and adjust next month’s budget.',
+                    frequency: 'monthly',
+                    emoji: '💰',
+                    color: 'rose',
+                    targetPercentage: 90,
+                    completedPeriods: pick(monthlyPeriods, [0,1,2,3,5,6,7,8,9,10,11])
+                }
+            ];
+        }
+
+        /* =====================================================================
+           APP STATE, LOCAL STORAGE & FIREBASE CLOUD SYNC
+        ===================================================================== */
+        let tasks = [];
+        let reminderSettings = { ...DEFAULT_REMINDER_SETTINGS };
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let selectedTaskId = null;
+        let pendingDeleteId = null;
+        let modalEmoji = EMOJIS[0];
+        let modalColor = 'indigo';
+
+        // Firebase state
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'cadence-default-app';
+        let cloudReady = false;
+
+        function setCloudStatus(mode, text, desc) {
+            const dot = document.getElementById('cloudStatusDot');
+            const label = document.getElementById('cloudStatusText');
+            const modalDot = document.getElementById('cloudModalDot');
+            const modalState = document.getElementById('cloudModalStateText');
+            const modalDesc = document.getElementById('cloudModalDesc');
+            const uidWrap = document.getElementById('cloudUserIdWrap');
+            const uidText = document.getElementById('cloudUserIdText');
+
+            const colorClass = mode === 'synced'
+                ? 'bg-emerald-500'
+                : mode === 'local' ? 'bg-slate-400' : 'bg-amber-400';
+
+            dot.className = `w-2 h-2 rounded-full ${colorClass}`;
+            label.textContent = text;
+            modalDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${colorClass}`;
+            modalState.textContent = text;
+            if (desc) modalDesc.textContent = desc;
+
+            if (currentUser?.uid) {
+                uidWrap.classList.remove('hidden');
+                uidText.textContent = currentUser.uid;
+            } else {
+                uidWrap.classList.add('hidden');
+            }
+        }
+
+        function loadLocalTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.warn('Could not load local tasks:', e);
+            }
+            const defaults = buildSampleTasks();
+            saveLocalTasks(defaults);
+            return defaults;
+        }
+
+        function saveLocalTasks(list = tasks) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.warn('Could not save local tasks:', e);
+            }
+        }
+
+        function loadLocalReminderSettings() {
+            try {
+                const raw = localStorage.getItem(REMINDER_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        return { ...DEFAULT_REMINDER_SETTINGS, ...parsed };
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not load local reminder settings:', e);
+            }
+            return { ...DEFAULT_REMINDER_SETTINGS };
+        }
+
+        function saveLocalReminderSettings() {
+            try {
+                localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(reminderSettings));
+            } catch (e) {
+                console.warn('Could not save local reminder settings:', e);
+            }
+        }
+
+        async function saveTasks(list = tasks) {
+            saveLocalTasks(list);
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cadenceData', 'state');
+                await setDoc(ref, { tasks: list, updatedAt: Date.now() }, { merge: true });
+            } catch (e) {
+                console.warn('Cloud task sync error:', e);
+            }
+        }
+
+        async function saveReminderSettings() {
+            saveLocalReminderSettings();
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cadenceData', 'state');
+                await setDoc(ref, { reminderSettings, updatedAt: Date.now() }, { merge: true });
+            } catch (e) {
+                console.warn('Cloud reminder sync error:', e);
+            }
+        }
+
+        async function initFirebaseSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    setCloudStatus('local', 'Local Mode', 'No cloud configuration detected in this environment. All data is safely stored in your browser’s localStorage.');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticate first before any Firestore operations
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) {
+                    setCloudStatus('local', 'Local Mode', 'Could not authenticate cloud session. Continuing with localStorage.');
+                    return;
+                }
+
+                cloudReady = true;
+                setCloudStatus('synced', 'Cloud Synced', 'Your tasks, check-in histories, target percentages, and phone reminder settings are synced in real time via Firebase Firestore.');
+
+                const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cadenceData', 'state');
+                onSnapshot(stateRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (Array.isArray(data.tasks)) {
+                            tasks = data.tasks;
+                            saveLocalTasks(tasks);
+                        }
+                        if (data.reminderSettings && typeof data.reminderSettings === 'object') {
+                            reminderSettings = { ...DEFAULT_REMINDER_SETTINGS, ...data.reminderSettings };
+                            saveLocalReminderSettings();
+                        }
+                        if (selectedTaskId) {
+                            renderTaskDetail();
+                        } else {
+                            renderSummaryStats();
+                            renderTasksGrid();
+                        }
+                    } else {
+                        // First-time cloud sync: push current local tasks & settings up to Firestore
+                        saveTasks(tasks);
+                        saveReminderSettings();
+                    }
+                }, (err) => {
+                    console.warn('Firestore snapshot error:', err);
+                    setCloudStatus('local', 'Local Mode', 'Cloud listener paused. Changes continue to save locally.');
+                });
+            } catch (e) {
+                console.warn('Firebase init fallback to local:', e);
+                setCloudStatus('local', 'Local Mode', 'Running in offline/local mode. Your tasks and reminder settings are saved in localStorage.');
+            }
+        }
+
+        function formatTime12Hour(time24) {
+            if (!time24 || !time24.includes(':')) return '8:00 AM';
+            const [hStr, mStr] = time24.split(':');
+            let h = parseInt(hStr, 10);
+            const m = mStr || '00';
+            if (Number.isNaN(h)) return '8:00 AM';
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${h}:${m} ${ampm}`;
+        }
+
+        function getReminderStatusText() {
+            if (!reminderSettings.enabled) return 'Set Phone Reminder';
+            const freqLabel = reminderSettings.frequency === 'weekly' ? 'Weekly' : 'Daily';
+            return `Reminder: ${freqLabel} at ${formatTime12Hour(reminderSettings.time)}`;
+        }
+
+        /* =====================================================================
+           SVG PROGRESS RING HELPER
+        ===================================================================== */
+        function createProgressRingSVG(percentage, colorClass, size = 56, strokeWidth = 5) {
+            const radius = (size - strokeWidth) / 2;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (percentage / 100) * circumference;
+
+            return `
+                <svg class="block" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                    <circle
+                        class="stroke-slate-100"
+                        stroke-width="${strokeWidth}"
+                        fill="transparent"
+                        r="${radius}"
+                        cx="${size / 2}"
+                        cy="${size / 2}"
+                    />
+                    <circle
+                        class="progress-ring__circle ${colorClass}"
+                        stroke-width="${strokeWidth}"
+                        stroke-linecap="round"
+                        fill="transparent"
+                        r="${radius}"
+                        cx="${size / 2}"
+                        cy="${size / 2}"
+                        style="stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset};"
+                    />
+                </svg>
+            `;
+        }
+
+        /* =====================================================================
+           TOAST NOTIFICATION
+        ===================================================================== */
+        let toastTimer;
+        function showToast(text, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = text;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2400);
+        }
+
+        /* =====================================================================
+           RENDERING: DASHBOARD SUMMARY (ONLY Total Check-ins + Reminder Bar)
+        ===================================================================== */
+        function renderSummaryStats() {
+            const container = document.getElementById('summaryStatsGrid');
+            const totalTasks = tasks.length;
+
+            let totalCheckIns = 0;
+            tasks.forEach(t => {
+                const s = computeTaskStats(t);
+                totalCheckIns += s.totalAllTime;
+            });
+
+            const statusText = getReminderStatusText();
+            const isActive = reminderSettings.enabled;
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-xs font-semibold text-slate-500">Total Check-ins</span>
+                        <div class="w-8 h-8 rounded-xl text-violet-600 bg-violet-50 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">${totalCheckIns}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">${totalTasks === 0 ? 'No tasks yet' : 'Completed all time'}</div>
+                    </div>
+                </div>
+
+                <!-- Phone Check-in Reminder Control Bar -->
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl ${isActive ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600'} flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-sm font-bold text-slate-900">Phone Check-in Reminder</h3>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isActive ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'}">
+                                    ${escapeHtml(statusText)}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Send a notification, download a recurring calendar alert (.ics), or text/email yourself.</p>
+                        </div>
+                    </div>
+                    <button onclick="openReminderModal()" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>
+                        </svg>
+                        <span>${isActive ? 'Manage Reminder' : 'Set Phone Reminder'}</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           RENDERING: TASKS GRID
+        ===================================================================== */
+        function renderTasksGrid() {
+            const grid = document.getElementById('tasksGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                const isActive = btn.dataset.filter === currentFilter;
+                btn.className = `filter-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
+                    isActive
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                }`;
+            });
+
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = tasks.filter(t => {
+                const matchFreq = currentFilter === 'all' || t.frequency === currentFilter;
+                const matchText = !q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q);
+                return matchFreq && matchText;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(task => {
+                const stats = computeTaskStats(task);
+                const theme = COLOR_THEMES[task.color] || COLOR_THEMES.indigo;
+                const unit = getPeriodUnitLabel(task.frequency);
+
+                return `
+                    <article onclick="openTaskDetail('${task.id}')" class="card-hover cursor-pointer bg-white rounded-3xl border border-slate-200/80 p-5 flex flex-col justify-between gap-4 shadow-sm group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="w-12 h-12 rounded-2xl ${theme.bg} border ${theme.border} flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+                                    ${task.emoji}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${theme.bg} ${theme.text} mb-1">
+                                        ${task.frequency}
+                                    </span>
+                                    <h3 class="font-bold text-slate-900 text-base truncate leading-snug">${escapeHtml(task.title)}</h3>
+                                </div>
+                            </div>
+
+                            <button
+                                onclick="event.stopPropagation(); togglePeriod('${task.id}', '${stats.currentKey}')"
+                                title="${stats.isCompletedNow ? 'Mark incomplete' : 'Mark complete for current ' + unit.singular}"
+                                class="w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                                    stats.isCompletedNow
+                                        ? `${theme.solid} border-transparent text-white shadow-sm`
+                                        : 'border-slate-200 text-transparent hover:border-slate-300 bg-slate-50'
+                                }"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-4 pt-3 border-t border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+                                    ${createProgressRingSVG(stats.percentage, stats.isTargetMet ? 'stroke-green-600' : 'stroke-red-600', 56, 5)}
+                                    <span class="absolute text-xs font-extrabold ${stats.isTargetMet ? 'text-green-600' : 'text-red-600'}">${stats.percentage}%</span>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-semibold text-slate-800">${stats.completedInWindow} / ${stats.totalWindow} ${unit.plural}</div>
+                                    <div class="text-[11px] text-slate-400">Target: <span class="font-semibold ${stats.isTargetMet ? 'text-green-600' : 'text-red-600'}">${stats.targetPercentage}%</span></div>
+                                </div>
+                            </div>
+
+                            <div class="text-right">
+                                <div class="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full">
+                                    <span>🔥</span>
+                                    <span>${stats.streak}</span>
+                                </div>
+                                <div class="text-[11px] font-medium text-indigo-600 mt-1.5 opacity-80 group-hover:opacity-100 transition">
+                                    View screen →
+                                </div>
+                            </div>
+                        </div>
+
+                        ${stats.ytd ? `
+                        <div class="pt-3 border-t border-slate-100 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="font-semibold text-slate-500">
+                                    ${stats.ytd.year} YTD: <span class="text-slate-800 font-bold">${stats.ytd.completed} / ${stats.ytd.total} ${stats.ytd.unitShort}</span>
+                                </span>
+                                <span class="font-bold text-[11px] px-2 py-0.5 rounded-full ${stats.ytd.isTargetMet ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}">
+                                    ${stats.ytd.percentageText} YTD
+                                </span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${stats.ytd.isTargetMet ? 'bg-green-600' : 'bg-red-600'} rounded-full transition-all duration-500" style="width: ${stats.ytd.percentage}%"></div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           RENDERING: DEDICATED TASK SCREEN
+        ===================================================================== */
+        function renderTaskDetail() {
+            const task = tasks.find(t => t.id === selectedTaskId);
+            if (!task) {
+                showDashboard();
+                return;
+            }
+
+            const stats = computeTaskStats(task);
+            const theme = COLOR_THEMES[task.color] || COLOR_THEMES.indigo;
+            const unit = getPeriodUnitLabel(task.frequency);
+            const completedSet = new Set(task.completedPeriods || []);
+
+            const historyGridCols = task.frequency === 'daily'
+                ? 'grid-cols-5 sm:grid-cols-6 md:grid-cols-10'
+                : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6';
+
+            const historyHtml = stats.periods.map(p => {
+                const done = completedSet.has(p.key);
+                return `
+                    <button
+                        onclick="togglePeriod('${task.id}', '${p.key}')"
+                        title="${p.label} — Click to toggle"
+                        class="p-2.5 rounded-2xl border text-center transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${
+                            done
+                                ? `${theme.solid} text-white border-transparent shadow-sm`
+                                : 'bg-slate-50 text-slate-600 border-slate-200/80 hover:border-slate-300 hover:bg-slate-100'
+                        } ${p.isCurrent ? 'ring-2 ring-offset-2 ring-slate-900/20' : ''}"
+                    >
+                        <span class="text-[10px] font-medium opacity-80">${p.subLabel}</span>
+                        <span class="text-xs sm:text-sm font-bold leading-tight">${p.shortLabel}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const periodLabelNow = task.frequency === 'daily'
+                ? 'Today'
+                : task.frequency === 'weekly' ? 'This Week' : 'This Month';
+
+            document.getElementById('detailContent').innerHTML = `
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="flex items-start sm:items-center gap-5">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl ${theme.bg} border-2 ${theme.border} flex items-center justify-center text-4xl sm:text-5xl shrink-0 shadow-sm">
+                                ${task.emoji}
+                            </div>
+                            <div class="space-y-1.5">
+                                <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${theme.bg} ${theme.text}">
+                                    ${task.frequency} task
+                                </span>
+                                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(task.title)}</h1>
+                                <p class="text-sm text-slate-500 max-w-xl">${task.description ? escapeHtml(task.description) : 'No description added yet. Click Edit to add a goal or notes.'}</p>
+                            </div>
+                        </div>
+
+                        <button
+                            onclick="togglePeriod('${task.id}', '${stats.currentKey}')"
+                            class="w-full md:w-auto px-6 py-4 rounded-2xl font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2.5 transition active:scale-[0.98] shadow-sm ${
+                                stats.isCompletedNow
+                                    ? `${theme.solid} text-white hover:opacity-95`
+                                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                            }"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>${stats.isCompletedNow ? `Completed ${periodLabelNow}` : `Mark ${periodLabelNow} Complete`}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 ${stats.ytd ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4 mt-5">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex items-center gap-5">
+                        <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                            ${createProgressRingSVG(stats.percentage, stats.isTargetMet ? 'stroke-green-600' : 'stroke-red-600', 80, 7)}
+                            <span class="absolute text-lg font-extrabold ${stats.isTargetMet ? 'text-green-600' : 'text-red-600'}">${stats.percentage}%</span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Completion Rate</div>
+                            <div class="text-lg font-bold text-slate-900 mt-1">${stats.completedInWindow} / ${stats.totalWindow} ${unit.plural}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <span class="text-xs text-slate-500">Target: ${stats.targetPercentage}%</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stats.isTargetMet ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}">
+                                    ${stats.isTargetMet ? 'Met' : 'Below Target'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${stats.ytd ? `
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-center gap-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Year-to-Date (${stats.ytd.year})</div>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${stats.ytd.isTargetMet ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}">${stats.ytd.percentageText}</span>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 leading-tight">
+                            ${stats.ytd.completed} <span class="text-base font-semibold text-slate-400">/ ${stats.ytd.total} ${stats.ytd.unitShort}</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${stats.ytd.isTargetMet ? 'bg-green-600' : 'bg-red-600'} rounded-full transition-all duration-500" style="width: ${stats.ytd.percentage}%"></div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-2xl shrink-0">
+                            🔥
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Current Streak</div>
+                            <div class="text-3xl font-extrabold text-slate-900 mt-0.5">${stats.streak} <span class="text-sm font-semibold text-slate-500">${stats.streak === 1 ? unit.singular : unit.plural}</span></div>
+                            <div class="text-xs text-slate-500 mt-0.5">Keep the momentum going!</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-2xl shrink-0">
+                            🏆
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Completions</div>
+                            <div class="text-3xl font-extrabold text-slate-900 mt-0.5">${stats.totalAllTime}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">All-time recorded check-ins</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 mt-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Interactive Completion History</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Tap any ${unit.singular} below to toggle its completion status and watch your percentage update live.</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-medium text-slate-500">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded ${theme.solid}"></span> Done</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200"></span> Missed</span>
+                        </div>
+                    </div>
+
+                    <div class="grid ${historyGridCols} gap-2">
+                        ${historyHtml}
+                    </div>
+
+                    <div class="mt-6 pt-5 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+                            <span>Overall Progress (${unit.window}) — Target: ${stats.targetPercentage}%</span>
+                            <span class="${stats.isTargetMet ? 'text-green-600' : 'text-red-600'} font-bold">${stats.percentage}%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${stats.isTargetMet ? 'bg-green-600' : 'bg-red-600'} rounded-full transition-all duration-500" style="width: ${stats.percentage}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           NAVIGATION & ACTIONS
+        ===================================================================== */
+        function showDashboard() {
+            selectedTaskId = null;
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            renderSummaryStats();
+            renderTasksGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openTaskDetail(taskId) {
+            selectedTaskId = taskId;
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            renderTaskDetail();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function togglePeriod(taskId, periodKey) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            if (!Array.isArray(task.completedPeriods)) task.completedPeriods = [];
+
+            const idx = task.completedPeriods.indexOf(periodKey);
+            if (idx >= 0) {
+                task.completedPeriods.splice(idx, 1);
+            } else {
+                task.completedPeriods.push(periodKey);
+            }
+            saveTasks();
+
+            if (selectedTaskId === taskId) {
+                renderTaskDetail();
+            } else {
+                renderSummaryStats();
+                renderTasksGrid();
+            }
+        }
+
+        /* =====================================================================
+           MODAL: ADD / EDIT TASK
+        ===================================================================== */
+        function renderModalPickers() {
+            document.getElementById('emojiPicker').innerHTML = EMOJIS.map(e => `
+                <button type="button" onclick="selectModalEmoji('${e}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-xl transition ${
+                    modalEmoji === e ? 'bg-indigo-100 ring-2 ring-indigo-500 scale-105' : 'hover:bg-slate-200/70'
+                }">${e}</button>
+            `).join('');
+
+            document.getElementById('colorPicker').innerHTML = Object.entries(COLOR_THEMES).map(([key, val]) => `
+                <button type="button" onclick="selectModalColor('${key}')" title="${val.name}" class="w-8 h-8 rounded-full transition flex items-center justify-center ${
+                    modalColor === key ? 'ring-2 ring-offset-2 ring-slate-800 scale-110' : 'hover:scale-105'
+                }" style="background-color: ${val.hex}">
+                    ${modalColor === key ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+                </button>
+            `).join('');
+        }
+
+        function selectModalEmoji(e) {
+            modalEmoji = e;
+            renderModalPickers();
+        }
+
+        function selectModalColor(c) {
+            modalColor = c;
+            renderModalPickers();
+        }
+
+        function openTaskModal(task = null) {
+            const modal = document.getElementById('taskModal');
+            document.getElementById('modalTitle').textContent = task ? 'Edit Task' : 'Create New Task';
+            document.getElementById('taskIdInput').value = task ? task.id : '';
+            document.getElementById('taskTitleInput').value = task ? task.title : '';
+            document.getElementById('taskDescInput').value = task ? (task.description || '') : '';
+
+            const freq = task ? task.frequency : (currentFilter !== 'all' ? currentFilter : 'daily');
+            const radio = document.querySelector(`input[name="frequency"][value="${freq}"]`);
+            if (radio) radio.checked = true;
+
+            const targetVal = (task && typeof task.targetPercentage === 'number' && !Number.isNaN(task.targetPercentage))
+                ? Math.min(100, Math.max(1, Math.round(task.targetPercentage)))
+                : 80;
+            document.getElementById('taskTargetInput').value = targetVal;
+            document.getElementById('taskTargetRange').value = targetVal;
+            document.getElementById('taskTargetDisplay').textContent = `${targetVal}%`;
+
+            modalEmoji = task ? task.emoji : EMOJIS[0];
+            modalColor = task ? task.color : 'indigo';
+            renderModalPickers();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('taskTitleInput').focus(), 60);
+        }
+
+        function closeTaskModal() {
+            const modal = document.getElementById('taskModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =====================================================================
+           MODAL: DELETE CONFIRMATION
+        ===================================================================== */
+        function openDeleteModal(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            pendingDeleteId = taskId;
+            document.getElementById('deleteTaskName').textContent = `"${task.title}"`;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =====================================================================
+           PHONE CHECK-IN REMINDER LOGIC
+        ===================================================================== */
+        function updateReminderLinks() {
+            const msg = document.getElementById('reminderMessageInput').value.trim() || DEFAULT_REMINDER_SETTINGS.message;
+            const phone = document.getElementById('reminderPhoneInput').value.trim().replace(/[^\d+]/g, '');
+            const email = document.getElementById('reminderEmailInput').value.trim();
+
+            const smsBody = encodeURIComponent(msg);
+            document.getElementById('smsReminderLink').href = phone ? `sms:${phone}?body=${smsBody}` : `sms:?body=${smsBody}`;
+
+            const mailSubject = encodeURIComponent('Cadence Task Check-in Reminder');
+            const mailBody = encodeURIComponent(msg);
+            document.getElementById('emailReminderLink').href = `mailto:${encodeURIComponent(email)}?subject=${mailSubject}&body=${mailBody}`;
+        }
+
+        function updatePermissionBadge() {
+            const badge = document.getElementById('notifyPermissionBadge');
+            if (!('Notification' in window)) {
+                badge.textContent = 'Notifications unsupported in this browser';
+                badge.className = 'text-[11px] font-semibold text-amber-600';
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                badge.textContent = 'Permission granted';
+                badge.className = 'text-[11px] font-semibold text-green-600';
+            } else if (Notification.permission === 'denied') {
+                badge.textContent = 'Permission blocked';
+                badge.className = 'text-[11px] font-semibold text-red-600';
+            } else {
+                badge.textContent = 'Permission not requested yet';
+                badge.className = 'text-[11px] font-semibold text-slate-500';
+            }
+        }
+
+        function openReminderModal() {
+            document.getElementById('reminderTimeInput').value = reminderSettings.time || '08:00';
+            document.getElementById('reminderFreqInput').value = reminderSettings.frequency || 'daily';
+            document.getElementById('reminderMessageInput').value = reminderSettings.message || DEFAULT_REMINDER_SETTINGS.message;
+            document.getElementById('reminderEnabledToggle').checked = Boolean(reminderSettings.enabled);
+            document.getElementById('reminderPhoneInput').value = reminderSettings.phone || '';
+            document.getElementById('reminderEmailInput').value = reminderSettings.email || '';
+            updateReminderLinks();
+            updatePermissionBadge();
+
+            const modal = document.getElementById('reminderModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReminderModal() {
+            const modal = document.getElementById('reminderModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function readReminderFormIntoState() {
+            reminderSettings.time = document.getElementById('reminderTimeInput').value || '08:00';
+            reminderSettings.frequency = document.getElementById('reminderFreqInput').value || 'daily';
+            reminderSettings.message = document.getElementById('reminderMessageInput').value.trim() || DEFAULT_REMINDER_SETTINGS.message;
+            reminderSettings.enabled = document.getElementById('reminderEnabledToggle').checked;
+            reminderSettings.phone = document.getElementById('reminderPhoneInput').value.trim();
+            reminderSettings.email = document.getElementById('reminderEmailInput').value.trim();
+            saveReminderSettings();
+            updateReminderLinks();
+            renderSummaryStats();
+        }
+
+        function triggerNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body });
+                    showToast('Notification sent!', '🔔');
+                    return;
+                } catch (e) {
+                    console.warn('Notification error:', e);
+                }
+            }
+            showToast(body, '🔔');
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Notifications not supported here — use .ics or SMS!', 'ℹ️');
+                updatePermissionBadge();
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                updatePermissionBadge();
+                if (perm === 'granted') {
+                    showToast('Notifications enabled!', '🔔');
+                } else {
+                    showToast('Notifications blocked — try .ics calendar alert', 'ℹ️');
+                }
+            }).catch(() => {
+                showToast('Could not request permission', 'ℹ️');
+            });
+        }
+
+        function downloadIcsReminder() {
+            readReminderFormIntoState();
+            const [hStr, mStr] = (reminderSettings.time || '08:00').split(':');
+            const hour = parseInt(hStr, 10) || 8;
+            const minute = parseInt(mStr, 10) || 0;
+
+            const start = new Date();
+            start.setHours(hour, minute, 0, 0);
+            if (start < new Date()) start.setDate(start.getDate() + 1);
+            const end = new Date(start.getTime() + 15 * 60 * 1000);
+
+            const fmtIcsLocal = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+            const fmtIcsUtc = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+
+            const rrule = reminderSettings.frequency === 'weekly' ? 'FREQ=WEEKLY' : 'FREQ=DAILY';
+            const summary = 'Cadence Task Check-in';
+            const desc = (reminderSettings.message || DEFAULT_REMINDER_SETTINGS.message).replace(/\n/g, '\\n');
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Cadence//Task & Habit Tracker//EN',
+                'CALSCALE:GREGORIAN',
+                'BEGIN:VEVENT',
+                `UID:cadence-reminder-${Date.now()}@cadence.app`,
+                `DTSTAMP:${fmtIcsUtc(new Date())}`,
+                `DTSTART:${fmtIcsLocal(start)}`,
+                `DTEND:${fmtIcsLocal(end)}`,
+                `RRULE:${rrule}`,
+                `SUMMARY:${summary}`,
+                `DESCRIPTION:${desc}`,
+                'BEGIN:VALARM',
+                'TRIGGER:PT0M',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:${desc}`,
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cadence-${reminderSettings.frequency}-reminder.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('.ics reminder downloaded!', '📅');
+        }
+
+        function copyReminderMessage() {
+            const msg = document.getElementById('reminderMessageInput').value.trim() || DEFAULT_REMINDER_SETTINGS.message;
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Check-in message copied!', '📋');
+            } catch (e) {
+                showToast('Could not copy message', '⚠️');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function checkScheduledReminder() {
+            if (!reminderSettings.enabled) return;
+            const now = new Date();
+            const todayKey = formatDateKey(now);
+            const currentHHMM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            if (currentHHMM === reminderSettings.time && reminderSettings.lastFiredDate !== todayKey) {
+                reminderSettings.lastFiredDate = todayKey;
+                saveReminderSettings();
+                triggerNotification('Cadence Check-in', reminderSettings.message || DEFAULT_REMINDER_SETTINGS.message);
+            }
+        }
+
+        /* =====================================================================
+           SECURITY HELPER
+        ===================================================================== */
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        /* =====================================================================
+           EXPOSE HANDLERS FOR INLINE HTML ONCLICK ATTRIBUTES (ES MODULE SCOPE)
+        ===================================================================== */
+        window.openTaskDetail = openTaskDetail;
+        window.togglePeriod = togglePeriod;
+        window.openTaskModal = openTaskModal;
+        window.openReminderModal = openReminderModal;
+        window.selectModalEmoji = selectModalEmoji;
+        window.selectModalColor = selectModalColor;
+
+        /* =====================================================================
+           INIT & EVENT LISTENERS
+        ===================================================================== */
+        function initApp() {
+            const today = new Date();
+            document.getElementById('todayLabel').textContent = today.toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            tasks = loadLocalTasks();
+            reminderSettings = loadLocalReminderSettings();
+            renderSummaryStats();
+            renderTasksGrid();
+
+            // Initialize Firebase Cloud Sync
+            initFirebaseSync();
+
+            // Check scheduled reminder every 30s
+            setInterval(checkScheduledReminder, 30000);
+
+            // Navigation
+            document.getElementById('brandBtn').addEventListener('click', showDashboard);
+            document.getElementById('backBtn').addEventListener('click', showDashboard);
+
+            // Cloud Modal
+            const cloudModal = document.getElementById('cloudModal');
+            document.getElementById('cloudStatusBtn').addEventListener('click', () => {
+                cloudModal.classList.remove('hidden');
+                cloudModal.classList.add('flex');
+            });
+            document.getElementById('closeCloudModalBtn').addEventListener('click', () => {
+                cloudModal.classList.add('hidden');
+                cloudModal.classList.remove('flex');
+            });
+            document.getElementById('okCloudModalBtn').addEventListener('click', () => {
+                cloudModal.classList.add('hidden');
+                cloudModal.classList.remove('flex');
+            });
+
+            // Filter tabs
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    renderTasksGrid();
+                });
+            });
+
+            // Search input
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderTasksGrid();
+            });
+
+            // New Task button
+            document.getElementById('newTaskBtn').addEventListener('click', () => openTaskModal());
+            document.getElementById('closeModalBtn').addEventListener('click', closeTaskModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeTaskModal);
+
+            // Sync Target Percentage range & number inputs
+            const targetRange = document.getElementById('taskTargetRange');
+            const targetInput = document.getElementById('taskTargetInput');
+            const targetDisplay = document.getElementById('taskTargetDisplay');
+            targetRange.addEventListener('input', (e) => {
+                targetInput.value = e.target.value;
+                targetDisplay.textContent = `${e.target.value}%`;
+            });
+            targetInput.addEventListener('input', (e) => {
+                const raw = parseInt(e.target.value, 10);
+                if (!Number.isNaN(raw)) {
+                    const clamped = Math.min(100, Math.max(1, raw));
+                    targetRange.value = clamped;
+                    targetDisplay.textContent = `${clamped}%`;
+                }
+            });
+
+            // Detail Edit & Delete
+            document.getElementById('editDetailBtn').addEventListener('click', () => {
+                const task = tasks.find(t => t.id === selectedTaskId);
+                if (task) openTaskModal(task);
+            });
+            document.getElementById('deleteDetailBtn').addEventListener('click', () => {
+                if (selectedTaskId) openDeleteModal(selectedTaskId);
+            });
+
+            // Delete Modal controls
+            document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+            document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+                if (!pendingDeleteId) return;
+                tasks = tasks.filter(t => t.id !== pendingDeleteId);
+                saveTasks();
+                closeDeleteModal();
+                showToast('Task deleted', '🗑️');
+                showDashboard();
+            });
+
+            // Phone Reminder Modal controls
+            document.getElementById('closeReminderModalBtn').addEventListener('click', closeReminderModal);
+            document.getElementById('enableNotifyBtn').addEventListener('click', requestNotificationPermission);
+            document.getElementById('testNotifyBtn').addEventListener('click', () => {
+                const msg = document.getElementById('reminderMessageInput').value.trim() || DEFAULT_REMINDER_SETTINGS.message;
+                triggerNotification('Cadence Check-in', msg);
+            });
+            document.getElementById('downloadIcsBtn').addEventListener('click', downloadIcsReminder);
+            document.getElementById('copyReminderMsgBtn').addEventListener('click', copyReminderMessage);
+            document.getElementById('saveReminderBtn').addEventListener('click', () => {
+                readReminderFormIntoState();
+                closeReminderModal();
+                showToast('Reminder settings saved', '🔔');
+            });
+            ['reminderMessageInput', 'reminderPhoneInput', 'reminderEmailInput'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateReminderLinks);
+            });
+
+            // Form Submit (Add / Edit)
+            document.getElementById('taskForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('taskIdInput').value;
+                const title = document.getElementById('taskTitleInput').value.trim();
+                const description = document.getElementById('taskDescInput').value.trim();
+                const frequency = document.querySelector('input[name="frequency"]:checked').value;
+                const parsedTarget = parseInt(document.getElementById('taskTargetInput').value, 10);
+                const targetPercentage = Number.isNaN(parsedTarget) ? 80 : Math.min(100, Math.max(1, parsedTarget));
+
+                if (!title) return;
+
+                if (id) {
+                    const existing = tasks.find(t => t.id === id);
+                    if (existing) {
+                        const freqChanged = existing.frequency !== frequency;
+                        existing.title = title;
+                        existing.description = description;
+                        existing.frequency = frequency;
+                        existing.targetPercentage = targetPercentage;
+                        existing.emoji = modalEmoji;
+                        existing.color = modalColor;
+                        if (freqChanged) existing.completedPeriods = [];
+                    }
+                    showToast('Task updated');
+                } else {
+                    tasks.unshift({
+                        id: 'task-' + Date.now(),
+                        title,
+                        description,
+                        frequency,
+                        targetPercentage,
+                        emoji: modalEmoji,
+                        color: modalColor,
+                        completedPeriods: []
+                    });
+                    showToast('Task created', '🎉');
+                }
+
+                saveTasks();
+                closeTaskModal();
+
+                if (selectedTaskId && id === selectedTaskId) {
+                    renderTaskDetail();
+                } else {
+                    renderSummaryStats();
+                    renderTasksGrid();
+                }
+            });
+
+            // Close modals on backdrop click
+            ['taskModal', 'deleteModal', 'reminderModal', 'cloudModal'].forEach(modalId => {
+                document.getElementById(modalId).addEventListener('click', (e) => {
+                    if (e.target.id === modalId) {
+                        if (modalId === 'taskModal') closeTaskModal();
+                        else if (modalId === 'deleteModal') closeDeleteModal();
+                        else if (modalId === 'reminderModal') closeReminderModal();
+                        else {
+                            cloudModal.classList.add('hidden');
+                            cloudModal.classList.remove('flex');
+                        }
+                    }
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
