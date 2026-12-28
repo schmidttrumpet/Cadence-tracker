@@ -597,33 +597,50 @@ function renderWeekGrid(task, anchorDate, doneSet) {
         const target = Math.max(1, Number(t.target) || 365);
         const pct = Math.min(100, Math.round((arr.length / target) * 100));
         const mIdx = monthByTask[t.id] ?? (state.activeYear === CURRENT_YEAR ? NOW.getMonth() : 0);
-        const color = t.color || COLORS[0];
-        return `
-          <div class="task-card">
-            <div class="task-top">
-              <div class="task-left">
-                <div class="task-badge" style="background:${color}">✓</div>
-                <div>
-                  <div class="task-title">${esc(t.name)}</div>
-                  <div class="task-meta">
-                    <span>${esc(t.cadence || "Daily")}</span>
-                    <span>·</span>
-                    <span>${arr.length} / ${target}</span>
-                    <span>·</span>
-                    <span class="ytd-pill" style="color:${color}">${pct}% YTD</span>
-                  </div>
-                </div>
-              </div>
-              <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
-            </div>
-            <div class="month-bar">
-              <button class="btn" type="button" onclick="shiftMonth('${t.id}', -1)">&lt; Prev</button>
-              <div class="month-label">${MONTHS[mIdx]} ${state.activeYear}</div>
-              <button class="btn" type="button" onclick="shiftMonth('${t.id}', 1)">Next &gt;</button>
-            </div>
-            ${renderMonthGrid(t, state.activeYear, mIdx, set)}
-          </div>
-        `;
+     const view = viewByTask[t.id] || "month";
+     const anchor = weekAnchorByTask[t.id]
+       ? new Date(weekAnchorByTask[t.id] + "T12:00:00")
+       : (state.activeYear === CURRENT_YEAR ? NOW : new Date(state.activeYear, 0, 1));
+     const weekStart = startOfWeek(anchor);
+     const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+     const navLabel = view === "week"
+       ? `${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[weekEnd.getMonth()].slice(0,3)} ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`
+       : `${MONTHS[mIdx]} ${state.activeYear}`;
+     const calendarHtml = view === "week"
+       ? renderWeekGrid(t, anchor, set)
+       : renderMonthGrid(t, state.activeYear, mIdx, set);
+     return `
+       <div class="task-card">
+         <div class="task-top">
+           <div class="task-left">
+             <div class="task-badge" style="background:${color}">✓</div>
+             <div>
+               <div class="task-title">${esc(t.name)}</div>
+               <div class="task-meta">
+                 <span>${esc(t.cadence || "Daily")}</span>
+                 <span>·</span>
+                 <span>${arr.length} / ${target}</span>
+                 <span>·</span>
+                 <span class="ytd-pill" style="color:${color}">${pct}% YTD</span>
+               </div>
+             </div>
+           </div>
+           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+             <div class="view-switch">
+               <button type="button" class="view-btn ${view === "week" ? "active" : ""}" onclick="setTaskView('${t.id}','week')">Week</button>
+               <button type="button" class="view-btn ${view === "month" ? "active" : ""}" onclick="setTaskView('${t.id}','month')">Month</button>
+             </div>
+             <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
+           </div>
+         </div>
+         <div class="month-bar">
+           <button class="btn" type="button" onclick="shiftPeriod('${t.id}', -1)">&lt; Prev</button>
+           <div class="month-label">${navLabel}</div>
+           <button class="btn" type="button" onclick="shiftPeriod('${t.id}', 1)">Next &gt;</button>
+         </div>
+         ${calendarHtml}
+       </div>
+     `;
       }).join("")}</div>`;
     }
 
