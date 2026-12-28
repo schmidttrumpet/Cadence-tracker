@@ -33,7 +33,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Sticky light-mode header */
     header {
       position: sticky;
       top: 0;
@@ -54,12 +53,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 38px;
       height: 38px;
@@ -72,27 +66,10 @@
       font-weight: 800;
       font-size: 1.1rem;
     }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand p { margin: 1px 0 0; font-size: 0.78rem; color: var(--muted); }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      margin: 1px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     button, select, input { font: inherit; }
 
     .btn, select {
@@ -104,19 +81,9 @@
       font-size: 0.86rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
-
     .btn:hover, select:hover { background: var(--surface-soft); }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      padding: 0;
-      display: grid;
-      place-items: center;
-      border-radius: 11px;
-    }
+    .icon-btn { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; }
 
     .sync-pill {
       display: inline-flex;
@@ -130,47 +97,17 @@
       font-size: 0.82rem;
       font-weight: 500;
     }
-
-    .sync-pill .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #94a3b8;
-    }
-
-    .sync-pill.synced {
-      color: #15803d;
-      border-color: #86efac;
-      background: #f0fdf4;
-    }
-
+    .sync-pill .dot { width: 7px; height: 7px; border-radius: 999px; background: #94a3b8; }
+    .sync-pill.synced { color: #15803d; border-color: #86efac; background: #f0fdf4; }
     .sync-pill.synced .dot { background: #16a34a; }
+    .sync-pill.error { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+    .sync-pill.error .dot { background: #dc2626; }
 
-    .btn-primary {
-      background: var(--indigo);
-      border-color: var(--indigo);
-      color: #fff;
-      font-weight: 600;
-    }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #fff; font-weight: 600; }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff; }
 
-    .btn-primary:hover {
-      background: var(--indigo-hover);
-      border-color: var(--indigo-hover);
-    }
-
-    .btn-danger {
-      color: var(--danger);
-      border-color: #fecaca;
-      background: #fff;
-    }
-
-    .btn-danger:hover { background: #fef2f2; }
-
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px 84px;
-    }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 84px; }
 
     .banner {
       display: none;
@@ -178,21 +115,17 @@
       padding: 12px 16px;
       border-radius: 12px;
       font-size: 0.88rem;
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
     }
 
-    .banner.open { display: block; }
-
-    /* 2x2 KPI Summary Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
-
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -200,25 +133,12 @@
       padding: 20px 22px;
       box-shadow: var(--shadow);
     }
-
-    .kpi-label {
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .kpi-value {
-      margin-top: 8px;
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-
+    .kpi-label { font-size: 0.84rem; color: var(--muted); font-weight: 500; }
+    .kpi-value { margin-top: 8px; font-size: 1.75rem; font-weight: 700; }
     .kpi-value.indigo { color: var(--indigo); }
     .kpi-value.green { color: var(--green); }
     .kpi-value.green span { color: var(--muted); font-size: 1.15rem; font-weight: 500; }
 
-    /* Filter & Search Row */
     .filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -227,7 +147,6 @@
       gap: 12px;
       margin-bottom: 20px;
     }
-
     .segmented {
       display: inline-flex;
       background: var(--surface-soft);
@@ -236,7 +155,6 @@
       border: 1px solid var(--border);
       gap: 2px;
     }
-
     .seg-btn {
       border: 0;
       background: transparent;
@@ -247,18 +165,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-
-    .search-box {
-      position: relative;
-      min-width: 240px;
-    }
-
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+    .search-box { min-width: 240px; }
     .search-box input {
       width: 100%;
       background: var(--surface);
@@ -266,10 +174,8 @@
       border-radius: 12px;
       padding: 9px 14px;
       font-size: 0.88rem;
-      color: var(--text);
     }
 
-    /* Clean Empty State */
     .empty-card {
       background: var(--surface);
       border: 2px dashed var(--border-strong);
@@ -278,7 +184,6 @@
       text-align: center;
       box-shadow: var(--shadow);
     }
-
     .empty-badge {
       width: 56px;
       height: 56px;
@@ -290,207 +195,98 @@
       place-items: center;
       font-size: 1.5rem;
     }
+    .empty-card h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .empty-card p { margin: 0 auto 22px; max-width: 440px; color: var(--muted); }
 
-    .empty-card h2 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      font-weight: 700;
-    }
-
-    .empty-card p {
-      margin: 0 auto 22px;
-      max-width: 440px;
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.5;
-    }
-
-    /* Task Cards & 7-Row Year Heatmap */
-    .task-list { display: grid; gap: 14px; }
-
+    .task-list { display: grid; gap: 16px; }
     .task-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 20px;
       box-shadow: var(--shadow);
     }
-
-    .task-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
+    .task-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .task-left { display: flex; align-items: center; gap: 14px; }
-
-    .check-btn {
+    .task-badge {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      border: 2px solid var(--border-strong);
-      background: var(--surface);
-      color: transparent;
-      font-size: 1.05rem;
+      color: #fff;
       font-weight: 700;
       display: grid;
       place-items: center;
-      cursor: pointer;
     }
+    .task-title { font-weight: 600; font-size: 1.02rem; }
+    .task-meta { margin-top: 3px; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ytd-pill { font-weight: 700; }
 
-    .check-btn.done {
-      background: var(--indigo);
-      border-color: var(--indigo);
-      color: #fff;
-    }
-
-    .task-title { font-weight: 600; font-size: 1rem; }
-
-    .task-meta {
-      margin-top: 3px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .cadence-tag {
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.74rem;
-    }
-
-    .ytd-pill {
-      font-weight: 700;
-      color: var(--task-color, var(--indigo));
-    }
-
-    .month-nav {
-      margin-top: 14px;
+    .month-bar {
+      margin-top: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      gap: 8px;
     }
-
-    .month-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .month-grid {
-      margin-top: 10px;
+    .month-label { font-weight: 600; font-size: 0.92rem; }
+    .dow-grid, .days-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
+      margin-top: 10px;
     }
-
-    .dow-label {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      padding-bottom: 2px;
-    }
-
-    .day-box {
+    .dow { text-align: center; font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+    .day-btn {
       height: 36px;
       border-radius: 9px;
       border: 1.5px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
       cursor: pointer;
-      padding: 0;
     }
+    .day-btn.empty { border: 0; background: transparent; cursor: default; }
+    .day-btn.done { color: #fff; border-color: transparent; }
 
-    .day-box.done {
-      background: var(--task-color, var(--indigo));
-      border-color: var(--task-color, var(--indigo));
-      color: #fff;
-    }
-
-    .day-box.empty {
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .day-box.future {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    /* Modals */
     .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 60;
       background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-
     .modal-bg.open { display: flex; }
-
     .modal {
-    .modal-stack { display: grid; gap: 8px; }
-    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-
-    .swatch-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
     }
-
-    .swatch-btn {
-      width: 32px;
-      height: 32px;
+    .modal h3 { margin: 0 0 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+    }
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       border: 2px solid transparent;
       cursor: pointer;
-      padding: 0;
     }
-
-    .swatch-btn.active {
-      border-color: var(--text);
-      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 80;
-      background: var(--text);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      pointer-events: none;
-    }
-
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .swatch.selected { border-color: var(--text); transform: scale(1.08); }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     @media (max-width: 640px) {
       .kpi-grid { grid-template-columns: 1fr; }
@@ -508,11 +304,10 @@
           <p>Habit &amp; Task Tracker</p>
         </div>
       </div>
-
       <div class="toolbar">
         <select id="yearSelect" aria-label="Year"></select>
         <button id="reminderBtn" class="btn icon-btn" type="button" title="Reminder" aria-label="Reminder">🔔</button>
-        <span id="syncPill" class="sync-pill"><span class="dot"></span><span id="syncLabel">Local Only</span></span>
+        <span id="syncPill" class="sync-pill"><span class="dot"></span><span id="syncLabel">Checking sync…</span></span>
         <button id="authBtn" class="btn" type="button">Sign in with Google</button>
         <button id="newTaskBtn" class="btn btn-primary" type="button">+ New Task</button>
       </div>
@@ -542,23 +337,20 @@
     </section>
 
     <div class="filter-row">
-      <div class="segmented" role="tablist" aria-label="Cadence filter">
+      <div class="segmented">
         <button class="seg-btn active" data-cadence="All" type="button">All</button>
         <button class="seg-btn" data-cadence="Daily" type="button">Daily</button>
         <button class="seg-btn" data-cadence="Weekly" type="button">Weekly</button>
         <button class="seg-btn" data-cadence="Monthly" type="button">Monthly</button>
       </div>
-      <div class="filter-right">
-        <div class="search-box">
-          <input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks" />
-        </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks" />
       </div>
     </div>
 
     <div id="taskArea"></div>
   </main>
 
-  <!-- New Task Modal -->
   <div id="taskModal" class="modal-bg">
     <div class="modal">
       <h3>New Task</h3>
@@ -579,8 +371,8 @@
         <input id="taskTarget" type="number" min="1" max="366" value="365" />
       </div>
       <div class="field">
-        <label>Task Color</label>
-        <div id="colorSwatches" class="swatch-row" role="radiogroup" aria-label="Task Color"></div>
+        <label>Accent Color</label>
+        <div id="colorSwatches" class="swatches"></div>
       </div>
       <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('taskModal')">Cancel</button>
@@ -589,7 +381,6 @@
     </div>
   </div>
 
-  <!-- Reminder Modal -->
   <div id="reminderModal" class="modal-bg">
     <div class="modal">
       <h3>Daily Reminder</h3>
@@ -599,273 +390,325 @@
       </div>
       <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('reminderModal')">Close</button>
-        <button id="icsBtn" class="btn btn-primary" type="button">Download .ics Alert</button>
+        <button id="icsBtn" class="btn btn-primary" type="button">Download .ics</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
   <script>
-    (function () {
-      const CURRENT_YEAR = 2026;
-      const TODAY = "2026-12-27";
-      const COLORS = ["#4f46e5", "#16a34a", "#0ea5e9", "#f59e0b", "#ec4899", "#ef4444", "#8b5cf6"];
-      const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      const DOWS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const STORAGE_KEY = "cadence_clean_v1";
+    const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const NOW = new Date();
+    const CURRENT_YEAR = NOW.getFullYear();
 
-      function toISO(d) {
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }
+    let selectedColor = COLORS[0];
+    let cadenceFilter = "All";
+    let searchQuery = "";
+    let syncPush = null;
+    const monthByTask = {};
 
-      let state = {
-        activeYear: CURRENT_YEAR,
-        signedIn: false,
-        tasks: [],
-        historyByYear: { [CURRENT_YEAR]: {} }
-      };
+    function toISO(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
 
-      let cadenceFilter = "All";
-      let searchQuery = "";
-      let selectedColor = COLORS[0];
-      const taskMonthIndex = {};
-      let toastTimer = null;
+    function emptyState() {
+      return { activeYear: CURRENT_YEAR, tasks: [], historyByYear: { [CURRENT_YEAR]: {} }, updatedAt: Date.now() };
+    }
 
-      function toast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
-      }
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyState();
+        const p = JSON.parse(raw);
+        return {
+          activeYear: p.activeYear || CURRENT_YEAR,
+          tasks: Array.isArray(p.tasks) ? p.tasks : [],
+          historyByYear: p.historyByYear || { [CURRENT_YEAR]: {} },
+          updatedAt: p.updatedAt || 0
+        };
+      } catch { return emptyState(); }
+    }
 
-      function esc(s) {
-        return String(s).replace(/[&<>"']/g, (m) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[m]));
-      }
+    let state = loadLocal();
 
-      function renderSwatches() {
-        const wrap = document.getElementById("colorSwatches");
-        wrap.innerHTML = COLORS.map((c) =>
-          `<button type="button" class="swatch-btn ${c === selectedColor ? "active" : ""}" style="background:${c}" aria-label="Color ${c}" onclick="pickTaskColor('${c}')"></button>`
-        ).join("");
-      }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
 
-      window.pickTaskColor = (c) => {
-        selectedColor = c;
-        renderSwatches();
-      };
+    function setBanner(msg) {
+      const el = document.getElementById("banner");
+      el.style.display = msg ? "block" : "none";
+      el.textContent = msg || "";
+    }
 
-      function buildMonthGrid(taskId, year, monthIdx, set) {
-        const firstDay = new Date(year, monthIdx, 1);
-        const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-        const leadingBlanks = firstDay.getDay();
+    function saveLocalAndSync() {
+      state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      if (typeof syncPush === "function") syncPush(state);
+    }
 
-        let html = DOWS.map((d) => `<div class="dow-label">${d}</div>`).join("");
-        for (let i = 0; i < leadingBlanks; i++) {
-          html += `<span class="day-box empty" aria-hidden="true"></span>`;
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const iso = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-          const future = year > CURRENT_YEAR || (year === CURRENT_YEAR && iso > TODAY);
-          const done = set.has(iso);
-          html += `<button type="button" class="day-box ${done ? "done" : ""} ${future ? "future" : ""}" title="${iso}" ${future ? "disabled" : ""} onclick="toggleDate('${taskId}','${iso}')">${day}${done ? "✓" : ""}</button>`;
-        }
-        return html;
-      }
-
-      function render() {
-        const years = Array.from(new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)])).sort((a, b) => b - a);
-        document.getElementById("yearSelect").innerHTML = years.map((y) => `<option value="${y}" ${y === state.activeYear ? "selected" : ""}>${y} (Active)</option>`).join("");
-        document.getElementById("kpiYearLabel").textContent = `${state.activeYear} Check-ins`;
-
-        const pill = document.getElementById("syncPill");
-        const label = document.getElementById("syncLabel");
-        const authBtn = document.getElementById("authBtn");
-        pill.classList.toggle("synced", state.signedIn);
-        label.textContent = state.signedIn ? "Synced: cadence" : "Local Only";
-        authBtn.textContent = state.signedIn ? "Sign Out" : "Sign in with Google";
-
-        const banner = document.getElementById("banner");
-        if (state.activeYear < CURRENT_YEAR) {
-          banner.textContent = `Viewing ${state.activeYear} archive in preview mode.`;
-          banner.classList.add("open");
-        } else {
-          banner.textContent = "";
-          banner.classList.remove("open");
-        }
-
-        const yearMap = state.historyByYear[state.activeYear] || {};
-        const activeCount = state.tasks.length;
-        let totalCheckins = 0;
-        let targetsMet = 0;
-        let rateSum = 0;
-
-        state.tasks.forEach((t) => {
-          const count = Array.isArray(yearMap[t.id]) ? yearMap[t.id].length : 0;
-          const target = Math.max(1, Number(t.target) || 365);
-          totalCheckins += count;
-          if (count >= target) targetsMet++;
-          rateSum += Math.min(100, (count / target) * 100);
+    function buildSwatches() {
+      const wrap = document.getElementById("colorSwatches");
+      wrap.innerHTML = COLORS.map((c) =>
+        `<button type="button" class="swatch ${c === selectedColor ? "selected" : ""}" style="background:${c}" data-color="${c}"></button>`
+      ).join("");
+      wrap.querySelectorAll(".swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedColor = btn.dataset.color;
+          buildSwatches();
         });
+      });
+    }
 
-        const avgRate = activeCount ? Math.round(rateSum / activeCount) : 0;
-        document.getElementById("kpiActive").textContent = String(activeCount);
-        document.getElementById("kpiYear").textContent = String(totalCheckins);
-        document.getElementById("kpiRate").textContent = `${avgRate}%`;
-        document.getElementById("kpiTargets").innerHTML = `${targetsMet} <span>/ ${activeCount}</span>`;
+    function renderMonthGrid(task, year, monthIdx, doneSet) {
+      const firstDow = new Date(year, monthIdx, 1).getDay();
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const color = task.color || COLORS[0];
+      let cells = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d) => `<div class="dow">${d}</div>`).join("");
+      cells += `<div class="days-grid">`;
+      for (let i = 0; i < firstDow; i++) cells += `<span class="day-btn empty"></span>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = toISO(year, monthIdx, day);
+        const done = doneSet.has(iso);
+        cells += `<button type="button" class="day-btn ${done ? "done" : ""}" style="${done ? `background:${color}` : ""}" onclick="toggleDay('${task.id}','${iso}')">${day}</button>`;
+      }
+      return cells + `</div>`;
+    }
 
-        const filtered = state.tasks.filter((t) => {
-          const matchesCadence = cadenceFilter === "All" || (t.cadence || "Daily") === cadenceFilter;
-          const matchesSearch = !searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase());
-          return matchesCadence && matchesSearch;
-        });
+    function render() {
+      const years = Array.from(new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)])).sort((a, b) => b - a);
+      document.getElementById("yearSelect").innerHTML = years.map((y) => `<option value="${y}" ${y === state.activeYear ? "selected" : ""}>${y} (Active)</option>`).join("");
+      document.getElementById("kpiYearLabel").textContent = `${state.activeYear} Check-ins`;
 
-        const area = document.getElementById("taskArea");
-        if (!filtered.length) {
-          area.innerHTML = `
-            <div class="empty-card">
-              <div class="empty-badge">✦</div>
-              <h2>Welcome to Cadence</h2>
-              <p>Your tracker starts completely clean with zero sample data. Create your first task to start tracking streaks and yearly check-ins.</p>
-              <div class="empty-actions">
-                <button class="btn btn-primary" type="button" onclick="openModal('taskModal')">+ Create Your First Task</button>
-              </div>
-            </div>
-          `;
-          return;
-        }
+      const yearMap = state.historyByYear[state.activeYear] || {};
+      const active = state.tasks.length;
+      let totalCheckins = 0, targetsMet = 0, rateSum = 0;
 
-        const defaultMonth = state.activeYear === CURRENT_YEAR ? 11 : 0;
-        area.innerHTML = `<div class="task-list">${filtered.map((t) => {
-          const arr = Array.isArray(yearMap[t.id]) ? yearMap[t.id] : [];
-          const set = new Set(arr);
-          const doneToday = state.activeYear === CURRENT_YEAR && set.has(TODAY);
-          const target = Math.max(1, Number(t.target) || 365);
-          const ytdPct = Math.min(100, Math.round((arr.length / target) * 100));
-          const color = t.color || COLORS[0];
-          const monthIdx = typeof taskMonthIndex[t.id] === "number" ? taskMonthIndex[t.id] : defaultMonth;
+      state.tasks.forEach((t) => {
+        const cnt = Array.isArray(yearMap[t.id]) ? yearMap[t.id].length : 0;
+        const target = Math.max(1, Number(t.target) || 365);
+        totalCheckins += cnt;
+        if (cnt >= target) targetsMet++;
+        rateSum += Math.min(100, (cnt / target) * 100);
+      });
 
-          return `
-            <div class="task-card" style="--task-color:${color}">
-              <div class="task-top">
-                <div class="task-left">
-                  <button class="check-btn ${doneToday ? "done" : ""}" style="${doneToday ? `background:${color};border-color:${color}` : `border-color:${color}`}" type="button" onclick="toggleDate('${t.id}','${TODAY}')">✓</button>
-                  <div>
-                    <div class="task-title">${esc(t.name)}</div>
-                    <div class="task-meta">
-                      <span class="cadence-tag" style="background:${color}1a;color:${color}">${esc(t.cadence || "Daily")}</span>
-                      <span>${arr.length} / ${target} check-ins</span>
-                      <span class="ytd-pill">${ytdPct}% YTD</span>
-                    </div>
+      document.getElementById("kpiActive").textContent = active;
+      document.getElementById("kpiYear").textContent = totalCheckins;
+      document.getElementById("kpiRate").textContent = `${active ? Math.round(rateSum / active) : 0}%`;
+      document.getElementById("kpiTargets").innerHTML = `${targetsMet} <span>/ ${active}</span>`;
+
+      const filtered = state.tasks.filter((t) =>
+        (cadenceFilter === "All" || (t.cadence || "Daily") === cadenceFilter) &&
+        (!searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase()))
+      );
+
+      const area = document.getElementById("taskArea");
+      if (!filtered.length) {
+        area.innerHTML = `<div class="empty-card"><div class="empty-badge">✦</div><h2>Welcome to Cadence</h2><p>Clean slate with zero sample data. Sign in to sync across devices or add your first task.</p><button class="btn btn-primary" type="button" onclick="openModal('taskModal')">+ Create Your First Task</button></div>`;
+        return;
+      }
+
+      area.innerHTML = `<div class="task-list">${filtered.map((t) => {
+        const arr = Array.isArray(yearMap[t.id]) ? yearMap[t.id] : [];
+        const set = new Set(arr);
+        const target = Math.max(1, Number(t.target) || 365);
+        const pct = Math.min(100, Math.round((arr.length / target) * 100));
+        const mIdx = monthByTask[t.id] ?? (state.activeYear === CURRENT_YEAR ? NOW.getMonth() : 0);
+        const color = t.color || COLORS[0];
+        return `
+          <div class="task-card">
+            <div class="task-top">
+              <div class="task-left">
+                <div class="task-badge" style="background:${color}">✓</div>
+                <div>
+                  <div class="task-title">${esc(t.name)}</div>
+                  <div class="task-meta">
+                    <span>${esc(t.cadence || "Daily")}</span>
+                    <span>·</span>
+                    <span>${arr.length} / ${target}</span>
+                    <span>·</span>
+                    <span class="ytd-pill" style="color:${color}">${pct}% YTD</span>
                   </div>
                 </div>
-                <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
               </div>
-              <div class="month-nav">
-                <button class="btn" type="button" ${monthIdx === 0 ? "disabled" : ""} onclick="shiftMonth('${t.id}', -1)">&lt; Prev</button>
-                <div class="month-title">${MONTHS[monthIdx]} ${state.activeYear}</div>
-                <button class="btn" type="button" ${monthIdx === 11 ? "disabled" : ""} onclick="shiftMonth('${t.id}', 1)">Next &gt;</button>
-              </div>
-              <div class="month-grid">${buildMonthGrid(t.id, state.activeYear, monthIdx, set)}</div>
+              <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
             </div>
-          `;
-        }).join("")}</div>`;
-      }
+            <div class="month-bar">
+              <button class="btn" type="button" onclick="shiftMonth('${t.id}', -1)">&lt; Prev</button>
+              <div class="month-label">${MONTHS[mIdx]} ${state.activeYear}</div>
+              <button class="btn" type="button" onclick="shiftMonth('${t.id}', 1)">Next &gt;</button>
+            </div>
+            ${renderMonthGrid(t, state.activeYear, mIdx, set)}
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
 
-      window.openModal = (id) => {
-        if (id === "taskModal") renderSwatches();
-        document.getElementById(id).classList.add("open");
-      };
-      window.closeModal = (id) => document.getElementById(id).classList.remove("open");
-
-      window.shiftMonth = (taskId, delta) => {
-        const current = typeof taskMonthIndex[taskId] === "number" ? taskMonthIndex[taskId] : 11;
-        taskMonthIndex[taskId] = Math.max(0, Math.min(11, current + delta));
-        render();
-      };
-
-      window.toggleDate = (id, iso) => {
-        if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
-        const list = Array.isArray(state.historyByYear[state.activeYear][id]) ? [...state.historyByYear[state.activeYear][id]] : [];
-        const idx = list.indexOf(iso);
-        if (idx >= 0) { list.splice(idx, 1); toast(`Unchecked ${iso}`); }
-        else { list.push(iso); toast(`Checked ${iso}`); }
-        state.historyByYear[state.activeYear][id] = list;
-        render();
-      };
-
-      window.deleteTask = (id) => {
-        state.tasks = state.tasks.filter((t) => t.id !== id);
-        Object.keys(state.historyByYear).forEach((y) => { if (state.historyByYear[y]) delete state.historyByYear[y][id]; });
-        delete taskMonthIndex[id];
-        render();
-        toast("Deleted task");
-      };
-
-      document.querySelectorAll(".seg-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          cadenceFilter = btn.dataset.cadence;
-          render();
-        });
-      });
-
-      document.getElementById("searchInput").addEventListener("input", (e) => {
-        searchQuery = e.target.value.trim();
-        render();
-      });
-
-      document.getElementById("yearSelect").addEventListener("change", (e) => {
-        state.activeYear = Number(e.target.value);
-        if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
-        render();
-      });
-
-      document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
-      document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
-
-      document.getElementById("authBtn").addEventListener("click", () => {
-        state.signedIn = !state.signedIn;
-        render();
-        toast(state.signedIn ? "Preview: Signed in as cadence" : "Preview: Local Only");
-      });
-
-      document.getElementById("saveTaskBtn").addEventListener("click", () => {
-        const name = document.getElementById("taskName").value.trim();
-        if (!name) return;
-        const id = "t_" + Date.now();
-        state.tasks.push({
-          id,
-          name,
-          cadence: document.getElementById("taskCadence").value || "Daily",
-          target: Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365)),
-          color: selectedColor
-        });
-        taskMonthIndex[id] = state.activeYear === CURRENT_YEAR ? 11 : 0;
-        document.getElementById("taskName").value = "";
-        selectedColor = COLORS[0];
-        closeModal("taskModal");
-        render();
-        toast(`Added "${name}"`);
-      });
-
-      document.getElementById("icsBtn").addEventListener("click", () => {
-        const t = document.getElementById("reminderTime").value || "20:00";
-        closeModal("reminderModal");
-        toast(`Daily .ics alert set for ${t}`);
-      });
-
-      document.querySelectorAll(".modal-bg").forEach((bg) => {
-        bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
-      });
-
-      renderSwatches();
+    window.openModal = (id) => { if (id === "taskModal") buildSwatches(); document.getElementById(id).classList.add("open"); };
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+    window.shiftMonth = (id, delta) => {
+      const cur = monthByTask[id] ?? (state.activeYear === CURRENT_YEAR ? NOW.getMonth() : 0);
+      monthByTask[id] = (cur + delta + 12) % 12;
       render();
-    })();
+    };
+    window.toggleDay = (id, iso) => {
+      if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+      const list = Array.isArray(state.historyByYear[state.activeYear][id]) ? [...state.historyByYear[state.activeYear][id]] : [];
+      const idx = list.indexOf(iso);
+      if (idx >= 0) list.splice(idx, 1); else list.push(iso);
+      state.historyByYear[state.activeYear][id] = list;
+      saveLocalAndSync(); render();
+    };
+    window.deleteTask = (id) => {
+      if (!confirm("Delete this task?")) return;
+      state.tasks = state.tasks.filter((t) => t.id !== id);
+      Object.keys(state.historyByYear).forEach((y) => { if (state.historyByYear[y]) delete state.historyByYear[y][id]; });
+      saveLocalAndSync(); render();
+    };
+
+    document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".seg-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active"); cadenceFilter = b.dataset.cadence; render();
+    }));
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); render(); });
+    document.getElementById("yearSelect").addEventListener("change", (e) => { state.activeYear = Number(e.target.value); saveLocalAndSync(); render(); });
+    document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
+    document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
+    document.getElementById("saveTaskBtn").addEventListener("click", () => {
+      const name = document.getElementById("taskName").value.trim();
+      if (!name) return;
+      state.tasks.push({
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        cadence: document.getElementById("taskCadence").value,
+        target: Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365)),
+        color: selectedColor
+      });
+      document.getElementById("taskName").value = "";
+      saveLocalAndSync(); render(); closeModal("taskModal");
+    });
+
+    document.getElementById("icsBtn").addEventListener("click", () => {
+      const [hh, mm] = (document.getElementById("reminderTime").value || "20:00").split(":");
+      const dt = toISO(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()).replace(/-/g, "") + "T" + hh + mm + "00";
+      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",`UID:cadence-${Date.now()}@local`,`DTSTAMP:${dt}Z`,`DTSTART:${dt}`,"RRULE:FREQ=DAILY","SUMMARY:Cadence Check-in","END:VEVENT","END:VCALENDAR"].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+      a.download = "cadence-reminder.ics"; a.click();
+      closeModal("reminderModal");
+    });
+
+    let authTrigger = null;
+    document.getElementById("authBtn").addEventListener("click", () => { if (authTrigger) authTrigger(); });
+
+    window.__cadenceBridge = {
+      setTrigger: (fn) => { authTrigger = fn; },
+      setSyncHook: (fn) => { syncPush = fn; },
+      getState: () => state,
+      applyRemoteIfNewer: (remote) => {
+        if (!remote || typeof remote !== "object") return;
+        const remoteTs = Number(remote.updatedAt || 0);
+        if (remoteTs < Number(state.updatedAt || 0) && state.tasks.length > 0) return;
+        state = {
+          activeYear: remote.activeYear || CURRENT_YEAR,
+          tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
+          historyByYear: remote.historyByYear || { [CURRENT_YEAR]: {} },
+          updatedAt: remoteTs || Date.now()
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        render();
+      },
+      setAuthUI: ({ mode, text, error }) => {
+        const pill = document.getElementById("syncPill");
+        pill.classList.remove("synced", "error");
+        if (mode === "ok") pill.classList.add("synced");
+        if (mode === "err") pill.classList.add("error");
+        document.getElementById("syncLabel").textContent = text;
+        document.getElementById("authBtn").textContent = mode === "ok" ? "Sign Out" : "Sign in with Google";
+        setBanner(error || "");
+      }
+    };
+
+    render();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider,
+      signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_kcaxEzE0_vzjeEBDdcFrOWyYlAoO3VE",
+      authDomain: "cadence-b5a6f.firebaseapp.com",
+      projectId: "cadence-b5a6f",
+      storageBucket: "cadence-b5a6f.firebasestorage.app",
+      messagingSenderId: "56448545849",
+      appId: "1:56448545849:web:2160859096d103eb84c9e8",
+      measurementId: "G-PCSKB1T9J0"
+    };
+
+    const bridge = window.__cadenceBridge;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let unsub = null;
+    let applyingRemote = false;
+
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+    getRedirectResult(auth).catch((err) => {
+      bridge.setAuthUI({ mode: "err", text: "Auth Error", error: `Redirect error: ${err.code || err.message}` });
+    });
+
+    bridge.setSyncHook((nextState) => {
+      if (!currentUser || applyingRemote) return;
+      setDoc(doc(db, "users", currentUser.uid, "appData", "cadenceState"), nextState, { merge: true })
+        .catch((err) => bridge.setAuthUI({ mode: "err", text: "Sync Error", error: `Write failed: ${err.code || err.message}` }));
+    });
+
+    bridge.setTrigger(async () => {
+      if (currentUser) { await signOut(auth); return; }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        const code = err?.code || "";
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        bridge.setAuthUI({ mode: "err", text: "Sign-In Failed", error: `Sign-in failed (${code || err.message}).` });
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (unsub) { unsub(); unsub = null; }
+      if (!user) {
+        bridge.setAuthUI({ mode: "local", text: "Local Only" });
+        return;
+      }
+      bridge.setAuthUI({ mode: "ok", text: `Synced: ${(user.email || "Cloud").split("@")[0]}` });
+
+      const ref = doc(db, "users", user.uid, "appData", "cadenceState");
+      unsub = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          const local = bridge.getState();
+          if (local.tasks.length) setDoc(ref, local, { merge: true }).catch(() => {});
+          return;
+        }
+        applyingRemote = true;
+        bridge.applyRemoteIfNewer(snap.data());
+        applyingRemote = false;
+      }, (err) => {
+        bridge.setAuthUI({ mode: "err", text: "Sync Error", error: `Listener failed: ${err.code || err.message}` });
+      });
+    });
   </script>
 </body>
 </html>
