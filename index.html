@@ -1769,5 +1769,49 @@
             initApp();
         }
     </script>
+    <!-- Floating "Uncheck All / Reset 2026" Button -->
+<button
+  id="cadence-uncheck-all-btn"
+  type="button"
+  onclick="resetCadence2026()"
+  style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: #1e293b;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 9999px;
+    padding: 10px 16px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+  "
+>
+  ↺ Uncheck All 2026
+</button>
+
+<script>
+  function resetCadence2026() {
+    const confirmed = window.confirm(
+      "Uncheck all completed tasks for 2026 on this device and reload?"
+    );
+    if (!confirmed) return;
+
+    // Clear known Cadence localStorage keys
+    [
+      "cadence_task_tracker_v5",
+      "cadence_task_tracker_v4",
+      "cadence_task_tracker_v3",
+      "cadence_year_meta_v1"
+    ].forEach((key) => localStorage.removeItem(key));
+
+    // Reload the app cleanly
+    window.location.reload();
+  }
+</script>
 </body>
 </html>
