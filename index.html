@@ -3,47 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cadence — Habit &amp; Task Tracker</title>
+  <title>Cadence — Habit &amp; Task Tracker (Preview)</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #162033;
-      --surface-2: #22304a;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
-      --border: rgba(148, 163, 184, 0.2);
-      --border-strong: rgba(148, 163, 184, 0.35);
-      --radius: 18px;
-      --shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+      --green: #16a34a;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Sticky white header matching screenshot */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 17, 32, 0.92);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
     }
 
     .header-inner {
       max-width: 1120px;
       margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -51,48 +54,46 @@
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-    .logo-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: #2563eb;
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--indigo-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--indigo);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1rem;
-      color: #fff;
+      font-size: 1.1rem;
     }
 
-    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 750; letter-spacing: -0.025em; }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
 
-    .sync-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
       color: var(--muted);
-      display: inline-flex;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .sync-dot { width: 7px; height: 7px; border-radius: 999px; background: #64748b; }
-
-    .sync-badge.synced {
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.14);
-    }
-
-    .sync-badge.synced .sync-dot { background: #10b981; }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-    select, button, input { font: inherit; }
+    button, select, input { font: inherit; }
 
     .btn, select {
       background: var(--surface);
@@ -100,55 +101,228 @@
       border: 1px solid var(--border-strong);
       border-radius: 11px;
       padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover, select:hover { background: var(--surface-soft); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .sync-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #94a3b8;
+    }
+
+    .sync-pill.synced {
+      color: #15803d;
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .sync-pill.synced .dot { background: #16a34a; }
+
+    .btn-primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-hover);
+      border-color: var(--indigo-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .btn-danger:hover { background: #fef2f2; }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 84px;
+    }
+
+    .banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .banner.open { display: block; }
+
+    /* 2x2 KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
       font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      margin-top: 8px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .kpi-value.indigo { color: var(--indigo); }
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.green span { color: var(--muted); font-size: 1.15rem; font-weight: 500; }
+
+    /* Filter & Search Row */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn:hover, select:hover { background: var(--surface-2); }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: #60a5fa;
-      color: #fff;
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.16); }
-
-    .btn-ghost {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--muted);
-      padding: 6px 10px;
-      font-size: 0.78rem;
+    .filter-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
-    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+    .search-box {
+      position: relative;
+      min-width: 240px;
+    }
 
-    main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 84px; }
-
-    .banner {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      color: #fde68a;
-      padding: 12px 16px;
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 12px;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      display: none;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      color: var(--text);
     }
 
-    .summary-row {
+    /* Dashed Empty State */
+    .empty-card {
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: 22px;
+      padding: 64px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-badge {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
+      place-items: center;
+      font-size: 1.5rem;
     }
 
-    .stat-card {
+    .empty-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .empty-card p {
+      margin: 0 auto 22px;
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Populated Task Cards */
+    .task-list { display: grid; gap: 14px; }
+
+    .task-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -156,673 +330,561 @@
       box-shadow: var(--shadow);
     }
 
-    .stat-label {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .stat-value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
-    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-
-    .empty-state {
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: 22px;
-      padding: 64px 24px;
-      text-align: center;
-      color: var(--muted);
-      box-shadow: var(--shadow);
-    }
-
-    .empty-state h2 { color: var(--text); margin: 0 0 8px; font-size: 1.35rem; }
-    .empty-state p { margin: 0 auto 22px; font-size: 0.95rem; max-width: 420px; }
-
-    .task-list { display: grid; gap: 16px; }
-
-    .task-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .task-card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: var(--task-color, #3b82f6);
-    }
-
     .task-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 16px;
+      gap: 12px;
     }
 
-    .task-info { display: flex; align-items: center; gap: 14px; min-width: 240px; }
+    .task-left { display: flex; align-items: center; gap: 14px; }
 
     .check-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       border: 2px solid var(--border-strong);
-      background: #0f172a;
+      background: var(--surface);
       color: transparent;
+      font-size: 1.05rem;
+      font-weight: 700;
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
-      font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .check-btn.done {
-      background: var(--task-color, #10b981);
-      border-color: var(--task-color, #10b981);
-      color: #020617;
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
     }
 
-    .task-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .task-title { font-weight: 700; font-size: 1.12rem; letter-spacing: -0.015em; }
-
-    .cat-pill {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #0f172a;
-      color: #e2e8f0;
-      border: 1px solid var(--border-strong);
-    }
+    .task-title { font-weight: 600; font-size: 1rem; }
 
     .task-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
+      margin-top: 3px;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-top: 5px;
-    }
-
-    .streak-chip { color: #fbbf24; font-weight: 600; }
-    .task-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .progress-wrap { margin-bottom: 16px; }
-
-    .progress-track {
-      height: 8px;
-      width: 100%;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill { height: 100%; border-radius: 999px; background: var(--task-color, #3b82f6); }
-
-    .recent-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .strip-label { font-size: 0.74rem; color: var(--muted); margin-right: 4px; font-weight: 600; }
-
-    .day-pill {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--muted);
-      font-size: 0.68rem;
-      font-weight: 700;
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
-      justify-content: center;
-      cursor: pointer;
     }
 
-    .day-pill.done {
-      background: var(--task-color, #10b981);
-      border-color: var(--task-color, #10b981);
-      color: #020617;
+    .cadence-tag {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.74rem;
     }
-
-    .day-pill.today { outline: 2px solid #f8fafc; outline-offset: 1px; }
 
     .heatmap-wrap {
       margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: none;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
 
-    .heatmap-wrap.open { display: block; }
-    .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; }
-
-    .heatmap-grid {
+    .heatmap {
       display: grid;
-      grid-template-rows: repeat(7, 13px);
+      grid-template-rows: repeat(7, 12px);
       grid-auto-flow: column;
-      grid-auto-columns: 13px;
-      gap: 4px;
+      grid-auto-columns: 12px;
+      gap: 3px;
       width: max-content;
     }
 
     .hm-cell {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border-radius: 3px;
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      cursor: pointer;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       padding: 0;
+      cursor: pointer;
     }
 
-    .hm-cell.done { background: var(--task-color, #10b981); border-color: transparent; }
-    .hm-cell.future { opacity: 0.25; cursor: default; }
+    .hm-cell.done { background: var(--indigo); border-color: var(--indigo); }
+    .hm-cell.future { opacity: 0.3; cursor: default; }
 
-    .modal-backdrop {
+    /* Modals */
+    .modal-bg {
+      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 60;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
     }
 
-    .modal h3 { margin: 0 0 14px; font-size: 1.18rem; font-weight: 700; }
-    .field { margin-bottom: 14px; }
-
-    .field label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
+    .modal h3 { margin: 0 0 12px; font-size: 1.1rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
     .field input, .field select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
     }
 
-    .color-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .color-swatch { width: 28px; height: 28px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
-    .color-swatch.selected { border-color: #fff; transform: scale(1.12); }
+    .modal-stack { display: grid; gap: 8px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-    .stack { display: grid; gap: 10px; margin-top: 10px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="logo-mark">C</div>
-        <h1>Cadence</h1>
-        <span id="syncBadge" class="sync-badge"><span class="sync-dot"></span><span id="syncText">Local Only</span></span>
+        <div class="brand-icon">✓</div>
+        <div>
+          <h1>Cadence</h1>
+          <p>Habit &amp; Task Tracker</p>
+        </div>
       </div>
 
-      <div class="controls">
-        <select id="yearSelect" aria-label="Select Year"></select>
-        <button id="uncheckYearBtn" class="btn" type="button">↺ Uncheck All</button>
-        <button id="historyBtn" class="btn" type="button">History &amp; Reset</button>
-        <button id="reminderBtn" class="btn" type="button">Reminder</button>
-        <button id="newTaskBtn" class="btn btn-primary" type="button">+ New Task</button>
+      <div class="toolbar">
+        <select id="yearSelect" aria-label="Year"></select>
+        <button id="uncheckYearBtn" class="btn" type="button">↺ Uncheck All 2026</button>
+        <button id="historyBtn" class="btn icon-btn" type="button" title="History &amp; Reset" aria-label="History &amp; Reset">⚙</button>
+        <button id="reminderBtn" class="btn icon-btn" type="button" title="Reminder" aria-label="Reminder">🔔</button>
+        <span id="syncPill" class="sync-pill"><span class="dot"></span><span id="syncLabel">Local Only</span></span>
         <button id="authBtn" class="btn" type="button">Sign in with Google</button>
+        <button id="newTaskBtn" class="btn btn-primary" type="button">+ New Task</button>
       </div>
     </div>
   </header>
 
   <main>
-    <div id="archiveBanner" class="banner"></div>
+    <div id="banner" class="banner"></div>
 
-    <section class="summary-row">
-      <div class="stat-card">
-        <div class="stat-label">Active Tasks</div>
-        <div id="statTasks" class="stat-value">0</div>
-        <div class="stat-sub">Tracked habits &amp; goals</div>
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Tasks</div>
+        <div id="kpiActive" class="kpi-value">0</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Completed Today</div>
-        <div id="statToday" class="stat-value">0 / 0</div>
-        <div class="stat-sub" id="statTodayPct">0% done today</div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpiYearLabel">2026 Check-ins</div>
+        <div id="kpiYear" class="kpi-value">0</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label" id="statYearLabel">2026 Check-ins</div>
-        <div id="statYearTotal" class="stat-value">0</div>
-        <div class="stat-sub">Total logged this year</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. YTD Rate</div>
+        <div id="kpiRate" class="kpi-value indigo">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Targets Met</div>
+        <div id="kpiTargets" class="kpi-value green">0 <span>/ 0</span></div>
       </div>
     </section>
 
-    <div id="taskContainer"></div>
+    <div class="filter-row">
+      <div class="segmented" role="tablist" aria-label="Cadence filter">
+        <button class="seg-btn active" data-cadence="All" type="button">All</button>
+        <button class="seg-btn" data-cadence="Daily" type="button">Daily</button>
+        <button class="seg-btn" data-cadence="Weekly" type="button">Weekly</button>
+        <button class="seg-btn" data-cadence="Monthly" type="button">Monthly</button>
+      </div>
+      <div class="filter-right">
+        <button id="demoToggleBtn" class="btn" type="button">Load Demo Tasks</button>
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks" />
+        </div>
+      </div>
+    </div>
+
+    <div id="taskArea"></div>
   </main>
 
-  <div id="taskModal" class="modal-backdrop">
+  <!-- New Task Modal -->
+  <div id="taskModal" class="modal-bg">
     <div class="modal">
-      <h3>Add New Task / Habit</h3>
+      <h3>New Task</h3>
       <div class="field">
-        <label for="taskNameInput">Task Name</label>
-        <input id="taskNameInput" type="text" placeholder="e.g., Morning Walk, Trumpet Practice" />
+        <label for="taskName">Task Name</label>
+        <input id="taskName" type="text" placeholder="e.g., Practice Trumpet" />
       </div>
       <div class="field">
-        <label for="taskCategoryInput">Category</label>
-        <input id="taskCategoryInput" type="text" placeholder="e.g., Health, Music, Personal" value="Daily" />
+        <label for="taskCadence">Cadence</label>
+        <select id="taskCadence">
+          <option value="Daily">Daily</option>
+          <option value="Weekly">Weekly</option>
+          <option value="Monthly">Monthly</option>
+        </select>
       </div>
       <div class="field">
-        <label for="taskTargetInput">Yearly Target (days)</label>
-        <input id="taskTargetInput" type="number" min="1" max="366" value="365" />
+        <label for="taskTarget">Yearly Target (days)</label>
+        <input id="taskTarget" type="number" min="1" max="366" value="365" />
       </div>
-      <div class="field">
-        <label>Accent Color</label>
-        <div id="colorPicker" class="color-row"></div>
-      </div>
-      <div class="modal-actions">
+      <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('taskModal')">Cancel</button>
         <button id="saveTaskBtn" class="btn btn-primary" type="button">Add Task</button>
       </div>
     </div>
   </div>
 
-  <div id="historyModal" class="modal-backdrop">
+  <!-- History & Reset Modal -->
+  <div id="historyModal" class="modal-bg">
     <div class="modal">
-      <h3>New Year &amp; History Controls</h3>
-      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
-        Switch years to view past archives, uncheck the selected year, or roll over to a fresh year cleanly.
-      </p>
-      <div class="stack">
+      <h3>History &amp; Reset</h3>
+      <div class="modal-stack">
         <button id="modalUncheckBtn" class="btn" type="button">↺ Uncheck All for Selected Year</button>
-        <button id="rolloverYearBtn" class="btn" type="button">Roll Over to Next Year</button>
-        <button id="exportBtn" class="btn" type="button">Export JSON Backup</button>
-        <button id="wipeAllBtn" class="btn btn-danger" type="button">Delete All Tasks &amp; History</button>
+        <button id="rolloverBtn" class="btn" type="button">Roll Over to Next Year</button>
+        <button id="loadDemoModalBtn" class="btn" type="button">Toggle Demo Tasks</button>
+        <button id="wipeBtn" class="btn btn-danger" type="button">Reset to Clean Slate</button>
       </div>
-      <div class="modal-actions">
+      <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('historyModal')">Close</button>
       </div>
     </div>
   </div>
 
-  <div id="reminderModal" class="modal-backdrop">
+  <!-- Reminder Modal -->
+  <div id="reminderModal" class="modal-bg">
     <div class="modal">
-      <h3>Phone Check-in Reminder</h3>
-      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
-        Download a daily calendar alert (.ics) for your iPhone or iPad Calendar app.
-      </p>
+      <h3>Daily Reminder</h3>
       <div class="field">
-        <label for="reminderTimeInput">Daily Time</label>
-        <input id="reminderTimeInput" type="time" value="20:00" />
+        <label for="reminderTime">Reminder Time</label>
+        <input id="reminderTime" type="time" value="20:00" />
       </div>
-      <div class="modal-actions">
+      <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('reminderModal')">Close</button>
-        <button id="downloadIcsBtn" class="btn btn-primary" type="button">Download .ics Reminder</button>
+        <button id="icsBtn" class="btn btn-primary" type="button">Preview .ics Alert</button>
       </div>
     </div>
   </div>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
-    const STORAGE_KEY = "cadence_task_tracker_v5";
-    const CURRENT_YEAR = new Date().getFullYear();
-    const COLORS = ["#10b981", "#3b82f6", "#8b5cf6", "#f59e0b", "#ec4899", "#06b6d4", "#ef4444"];
-    let selectedColor = COLORS[0];
-    const openHeatmaps = new Set();
+    (function () {
+      const CURRENT_YEAR = 2026;
+      const TODAY = "2026-12-27";
 
-    function toISO(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-    function todayISO() { return toISO(new Date()); }
-
-    function createEmptyState() {
-      return { activeYear: CURRENT_YEAR, tasks: [], historyByYear: { [CURRENT_YEAR]: {} }, updatedAt: Date.now() };
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createEmptyState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.historyByYear) parsed.historyByYear = { [CURRENT_YEAR]: {} };
-        if (!parsed.tasks) parsed.tasks = [];
-        if (!parsed.activeYear) parsed.activeYear = CURRENT_YEAR;
-        return parsed;
-      } catch {
-        return createEmptyState();
-      }
-    }
-
-    let state = loadLocalState();
-    let syncHook = null;
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function renderColorPicker() {
-      const picker = document.getElementById("colorPicker");
-      picker.innerHTML = COLORS.map((c) =>
-        `<button type="button" class="color-swatch ${c === selectedColor ? "selected" : ""}" style="background:${c}" onclick="pickColor('${c}')"></button>`
-      ).join("");
-    }
-    window.pickColor = (c) => { selectedColor = c; renderColorPicker(); };
-
-    function saveState() {
-      state.updatedAt = Date.now();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      if (typeof syncHook === "function") syncHook(state);
-    }
-
-    function calcCurrentStreak(datesSet) {
-      let streak = 0;
-      const d = new Date();
-      if (!datesSet.has(toISO(d))) d.setDate(d.getDate() - 1);
-      while (datesSet.has(toISO(d))) { streak++; d.setDate(d.getDate() - 1); }
-      return streak;
-    }
-
-    function getRecentDays(count = 14) {
-      const days = [];
-      for (let i = count - 1; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        days.push({ iso: toISO(d), label: d.getDate() });
-      }
-      return days;
-    }
-
-    function buildHeatmapHTML(taskId, year, datesSet) {
-      const start = new Date(year, 0, 1);
-      const end = new Date(year, 11, 31);
-      const todayStr = todayISO();
-      let cells = "";
-      for (let p = 0; p < start.getDay(); p++) cells += `<span style="visibility:hidden"></span>`;
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        const iso = toISO(d);
-        const done = datesSet.has(iso);
-        const isFuture = iso > todayStr;
-        cells += `<button type="button" class="hm-cell ${done ? "done" : ""} ${isFuture ? "future" : ""}" title="${iso}" onclick="toggleDate('${taskId}','${iso}')"></button>`;
-      }
-      return cells;
-    }
-
-    function getYearsList() {
-      const years = new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)]);
-      return Array.from(years).filter(Boolean).sort((a, b) => b - a);
-    }
-
-    function render() {
-      const yearSelect = document.getElementById("yearSelect");
-      const years = getYearsList();
-      yearSelect.innerHTML = years
-        .map((y) => `<option value="${y}" ${y === state.activeYear ? "selected" : ""}>${y}</option>`)
-        .join("");
-
-      const yearMap = state.historyByYear[state.activeYear] || {};
-      const todayKey = todayISO();
-      const recentDays = getRecentDays(14);
-
-      document.getElementById("uncheckYearBtn").textContent = `↺ Uncheck All ${state.activeYear}`;
-      document.getElementById("statYearLabel").textContent = `${state.activeYear} Check-ins`;
-      document.getElementById("statTasks").textContent = state.tasks.length;
-
-      let completedToday = 0;
-      let totalYearCheckins = 0;
-      state.tasks.forEach((task) => {
-        const dates = Array.isArray(yearMap[task.id]) ? yearMap[task.id] : [];
-        if (dates.includes(todayKey)) completedToday++;
-        totalYearCheckins += dates.length;
-      });
-
-      const todayPct = state.tasks.length ? Math.round((completedToday / state.tasks.length) * 100) : 0;
-      document.getElementById("statToday").textContent = `${completedToday} / ${state.tasks.length}`;
-      document.getElementById("statTodayPct").textContent = `${todayPct}% done today`;
-      document.getElementById("statYearTotal").textContent = totalYearCheckins;
-
-      const archiveBanner = document.getElementById("archiveBanner");
-      if (state.activeYear < CURRENT_YEAR) {
-        archiveBanner.style.display = "block";
-        archiveBanner.textContent = `Viewing ${state.activeYear} archive. Switch back to ${CURRENT_YEAR} to log today's check-ins.`;
-      } else {
-        archiveBanner.style.display = "none";
+      function toISO(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
 
-      const taskContainer = document.getElementById("taskContainer");
-      if (state.tasks.length === 0) {
-        taskContainer.innerHTML = `
-          <div class="empty-state">
-            <h2>Clean slate for ${state.activeYear}</h2>
-            <p>Add your first daily habit or task to start tracking streaks, progress bars, and your yearly heatmap.</p>
-            <button class="btn btn-primary" type="button" onclick="openModal('taskModal')">+ Add Your First Task</button>
-          </div>
-        `;
-        return;
+      function buildDemoDates(startMonth, stepDays, count, includeToday) {
+        const set = new Set();
+        const cursor = new Date(CURRENT_YEAR, startMonth, 2);
+        while (set.size < count && cursor <= new Date(CURRENT_YEAR, 11, 26)) {
+          set.add(toISO(cursor));
+          cursor.setDate(cursor.getDate() + stepDays);
+        }
+        if (includeToday) set.add(TODAY);
+        return Array.from(set).sort();
       }
 
-      taskContainer.innerHTML = `<div class="task-list">${state.tasks.map((task, idx) => {
-        const color = task.color || COLORS[idx % COLORS.length];
-        const category = task.category || "Daily";
-        const dates = Array.isArray(yearMap[task.id]) ? yearMap[task.id] : [];
-        const datesSet = new Set(dates);
-        const doneToday = datesSet.has(todayKey);
-        const target = task.target || 365;
-        const pct = Math.min(100, Math.round((dates.length / target) * 100));
-        const streak = calcCurrentStreak(datesSet);
-        const isHmOpen = openHeatmaps.has(task.id);
+      function createDemoTasks() {
+        return [
+          { id: "d1", name: "Morning Walk", cadence: "Daily", target: 180 },
+          { id: "d2", name: "Weekly Review", cadence: "Weekly", target: 52 }
+        ];
+      }
 
-        const stripHtml = recentDays.map((d) =>
-          `<button type="button" class="day-pill ${datesSet.has(d.iso) ? "done" : ""} ${d.iso === todayKey ? "today" : ""}" title="${d.iso}" onclick="toggleDate('${task.id}','${d.iso}')">${d.label}</button>`
-        ).join("");
+      function createDemoHistory() {
+        return {
+          [CURRENT_YEAR]: {
+            d1: buildDemoDates(0, 2, 180, true),
+            d2: buildDemoDates(0, 7, 26, false)
+          }
+        };
+      }
 
-        return `
-          <div class="task-card" style="--task-color:${color}">
-            <div class="task-top">
-              <div class="task-info">
-                <button class="check-btn ${doneToday ? "done" : ""}" type="button" title="Toggle today" onclick="toggleDate('${task.id}','${todayKey}')">✓</button>
-                <div>
-                  <div class="task-title-row">
-                    <span class="task-title">${escapeHtml(task.name)}</span>
-                    <span class="cat-pill">${escapeHtml(category)}</span>
-                  </div>
-                  <div class="task-meta">
-                    <span><strong>${dates.length}</strong> / ${target} days (${pct}%)</span>
-                    <span class="streak-chip">🔥 ${streak}-day streak</span>
+      let state = {
+        activeYear: CURRENT_YEAR,
+        signedIn: false,
+        demoLoaded: false,
+        tasks: [],
+        historyByYear: { [CURRENT_YEAR]: {} }
+      };
+
+      let cadenceFilter = "All";
+      let searchQuery = "";
+      let toastTimer = null;
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function buildGrid(taskId, year, set) {
+        const start = new Date(year, 0, 1);
+        const end = new Date(year, 11, 31);
+        let html = "";
+        for (let p = 0; p < start.getDay(); p++) html += `<span style="visibility:hidden"></span>`;
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+          const iso = toISO(d);
+          const future = year > CURRENT_YEAR || (year === CURRENT_YEAR && iso > TODAY);
+          html += `<button type="button" class="hm-cell ${set.has(iso) ? "done" : ""} ${future ? "future" : ""}" title="${iso}" ${future ? "disabled" : ""} onclick="toggleDate('${taskId}','${iso}')"></button>`;
+        }
+        return html;
+      }
+
+      function render() {
+        const years = Array.from(new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)])).sort((a, b) => b - a);
+        document.getElementById("yearSelect").innerHTML = years.map((y) => `<option value="${y}" ${y === state.activeYear ? "selected" : ""}>${y} (Active)</option>`).join("");
+        document.getElementById("uncheckYearBtn").textContent = `↺ Uncheck All ${state.activeYear}`;
+        document.getElementById("kpiYearLabel").textContent = `${state.activeYear} Check-ins`;
+
+        const pill = document.getElementById("syncPill");
+        const label = document.getElementById("syncLabel");
+        const authBtn = document.getElementById("authBtn");
+        pill.classList.toggle("synced", state.signedIn);
+        label.textContent = state.signedIn ? "Synced: cadence" : "Local Only";
+        authBtn.textContent = state.signedIn ? "Sign Out" : "Sign in with Google";
+
+        const banner = document.getElementById("banner");
+        if (state.activeYear < CURRENT_YEAR) {
+          banner.textContent = `Viewing ${state.activeYear} archive in preview mode.`;
+          banner.classList.add("open");
+        } else {
+          banner.textContent = "";
+          banner.classList.remove("open");
+        }
+
+        const yearMap = state.historyByYear[state.activeYear] || {};
+        const activeCount = state.tasks.length;
+        let totalCheckins = 0;
+        let targetsMet = 0;
+        let rateSum = 0;
+
+        state.tasks.forEach((t) => {
+          const count = Array.isArray(yearMap[t.id]) ? yearMap[t.id].length : 0;
+          const target = Math.max(1, Number(t.target) || 365);
+          totalCheckins += count;
+          if (count >= target) targetsMet++;
+          rateSum += Math.min(100, (count / target) * 100);
+        });
+
+        const avgRate = activeCount ? Math.round(rateSum / activeCount) : 0;
+        document.getElementById("kpiActive").textContent = String(activeCount);
+        document.getElementById("kpiYear").textContent = String(totalCheckins);
+        document.getElementById("kpiRate").textContent = `${avgRate}%`;
+        document.getElementById("kpiTargets").innerHTML = `${targetsMet} <span>/ ${activeCount}</span>`;
+
+        document.getElementById("demoToggleBtn").textContent = state.demoLoaded ? "Clear Demo Tasks" : "Load Demo Tasks";
+
+        const filtered = state.tasks.filter((t) => {
+          const matchesCadence = cadenceFilter === "All" || (t.cadence || "Daily") === cadenceFilter;
+          const matchesSearch = !searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase());
+          return matchesCadence && matchesSearch;
+        });
+
+        const area = document.getElementById("taskArea");
+        if (!filtered.length) {
+          area.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-badge">✦</div>
+              <h2>Welcome to Cadence</h2>
+              <p>Your tracker starts completely clean with zero sample data. Create your first task to start tracking streaks and yearly check-ins.</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" type="button" onclick="openModal('taskModal')">+ Create Your First Task</button>
+                <button class="btn" type="button" onclick="toggleDemo()">Preview Sample Habit Card</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        area.innerHTML = `<div class="task-list">${filtered.map((t) => {
+          const arr = Array.isArray(yearMap[t.id]) ? yearMap[t.id] : [];
+          const set = new Set(arr);
+          const doneToday = state.activeYear === CURRENT_YEAR && set.has(TODAY);
+          const target = Math.max(1, Number(t.target) || 365);
+          return `
+            <div class="task-card">
+              <div class="task-top">
+                <div class="task-left">
+                  <button class="check-btn ${doneToday ? "done" : ""}" type="button" onclick="toggleDate('${t.id}','${TODAY}')">✓</button>
+                  <div>
+                    <div class="task-title">${esc(t.name)}</div>
+                    <div class="task-meta">
+                      <span class="cadence-tag">${esc(t.cadence || "Daily")}</span>
+                      <span>${arr.length} / ${target} check-ins</span>
+                    </div>
                   </div>
                 </div>
+                <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
               </div>
-              <div class="task-actions">
-                <button class="btn btn-ghost" type="button" onclick="toggleHeatmap('${task.id}')">${isHmOpen ? "Hide Year Grid" : "Year Grid"}</button>
-                <button class="btn btn-ghost" style="color:#fca5a5" type="button" onclick="deleteTask('${task.id}')">Delete</button>
+              <div class="heatmap-wrap">
+                <div class="heatmap">${buildGrid(t.id, state.activeYear, set)}</div>
               </div>
             </div>
-            <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>
-            <div class="recent-strip"><span class="strip-label">Last 14 days:</span>${stripHtml}</div>
-            <div class="heatmap-wrap ${isHmOpen ? "open" : ""}">
-              <div class="heatmap-scroll"><div class="heatmap-grid">${isHmOpen ? buildHeatmapHTML(task.id, state.activeYear, datesSet) : ""}</div></div>
-            </div>
-          </div>
-        `;
-      }).join("")}</div>`;
-    }
+          `;
+        }).join("")}</div>`;
+      }
 
-    window.openModal = (id) => document.getElementById(id).classList.add("open");
-    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
-    window.toggleHeatmap = (taskId) => {
-      if (openHeatmaps.has(taskId)) openHeatmaps.delete(taskId); else openHeatmaps.add(taskId);
-      render();
-    };
-    window.toggleDate = (taskId, dateISO) => {
-      if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
-      const list = Array.isArray(state.historyByYear[state.activeYear][taskId]) ? [...state.historyByYear[state.activeYear][taskId]] : [];
-      const idx = list.indexOf(dateISO);
-      if (idx >= 0) list.splice(idx, 1); else list.push(dateISO);
-      state.historyByYear[state.activeYear][taskId] = list;
-      saveState(); render();
-    };
-    window.deleteTask = (taskId) => {
-      if (!confirm("Delete this task and its check-ins?")) return;
-      state.tasks = state.tasks.filter((t) => t.id !== taskId);
-      Object.keys(state.historyByYear).forEach((yr) => { if (state.historyByYear[yr]) delete state.historyByYear[yr][taskId]; });
-      saveState(); render();
-    };
+      window.openModal = (id) => document.getElementById(id).classList.add("open");
+      window.closeModal = (id) => document.getElementById(id).classList.remove("open");
 
-    function uncheckActiveYear() {
-      if (!confirm(`Uncheck all completed entries for ${state.activeYear}?`)) return;
-      state.historyByYear[state.activeYear] = {};
-      saveState(); render();
-    }
-
-    document.getElementById("yearSelect").addEventListener("change", (e) => {
-      state.activeYear = Number(e.target.value);
-      if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
-      saveState(); render();
-    });
-    document.getElementById("uncheckYearBtn").addEventListener("click", uncheckActiveYear);
-    document.getElementById("modalUncheckBtn").addEventListener("click", () => { uncheckActiveYear(); closeModal("historyModal"); });
-    document.getElementById("historyBtn").addEventListener("click", () => openModal("historyModal"));
-    document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
-    document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
-
-    document.getElementById("saveTaskBtn").addEventListener("click", () => {
-      const nameInput = document.getElementById("taskNameInput");
-      const name = nameInput.value.trim();
-      if (!name) return;
-      const category = document.getElementById("taskCategoryInput").value.trim() || "Daily";
-      const target = Math.max(1, Math.min(366, Number(document.getElementById("taskTargetInput").value) || 365));
-      state.tasks.push({ id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name, category, target, color: selectedColor });
-      nameInput.value = "";
-      saveState(); render(); closeModal("taskModal");
-    });
-
-    document.getElementById("rolloverYearBtn").addEventListener("click", () => {
-      const nextYear = Math.max(CURRENT_YEAR, state.activeYear) + 1;
-      state.activeYear = nextYear;
-      if (!state.historyByYear[nextYear]) state.historyByYear[nextYear] = {};
-      saveState(); render(); closeModal("historyModal");
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `cadence-backup-${state.activeYear}.json`; a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("wipeAllBtn").addEventListener("click", () => {
-      if (!confirm("Delete ALL tasks and ALL yearly history across every synced device?")) return;
-      state = createEmptyState();
-      saveState(); render(); closeModal("historyModal");
-    });
-
-    document.getElementById("downloadIcsBtn").addEventListener("click", () => {
-      const timeVal = document.getElementById("reminderTimeInput").value || "20:00";
-      const [hh, mm] = timeVal.split(":");
-      const dtStart = todayISO().replace(/-/g, "") + "T" + hh + mm + "00";
-      const ics = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cadence//Habit Tracker//EN", "BEGIN:VEVENT",
-        `UID:cadence-${Date.now()}@local`, `DTSTAMP:${dtStart}Z`, `DTSTART:${dtStart}`,
-        "RRULE:FREQ=DAILY", "SUMMARY:Cadence Daily Check-in",
-        "DESCRIPTION:Open Cadence and check off today's habits.", "END:VEVENT", "END:VCALENDAR"
-      ].join("\r\n");
-      const blob = new Blob([ics], { type: "text/calendar" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "cadence-daily-reminder.ics"; a.click();
-      URL.revokeObjectURL(url); closeModal("reminderModal");
-    });
-
-    window.__cadenceSetSyncHook = (fn) => { syncHook = fn; };
-    window.__cadenceApplyRemoteState = (remote) => {
-      state = {
-        activeYear: remote.activeYear || CURRENT_YEAR,
-        tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
-        historyByYear: remote.historyByYear || { [CURRENT_YEAR]: {} },
-        updatedAt: remote.updatedAt || Date.now()
+      window.toggleDemo = () => {
+        if (state.demoLoaded) {
+          state.tasks = [];
+          state.historyByYear = { [CURRENT_YEAR]: {} };
+          state.demoLoaded = false;
+          toast("Cleared demo tasks");
+        } else {
+          state.tasks = createDemoTasks();
+          state.historyByYear = createDemoHistory();
+          state.demoLoaded = true;
+          toast("Loaded demo habit cards");
+        }
+        render();
       };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      render();
-    };
-    window.__cadenceGetState = () => state;
 
-    renderColorPicker();
-    render();
-  </script>
+      window.toggleDate = (id, iso) => {
+        if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+        const list = Array.isArray(state.historyByYear[state.activeYear][id]) ? [...state.historyByYear[state.activeYear][id]] : [];
+        const idx = list.indexOf(iso);
+        if (idx >= 0) { list.splice(idx, 1); toast(`Unchecked ${iso}`); }
+        else { list.push(iso); toast(`Checked ${iso}`); }
+        state.historyByYear[state.activeYear][id] = list;
+        render();
+      };
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+      window.deleteTask = (id) => {
+        state.tasks = state.tasks.filter((t) => t.id !== id);
+        Object.keys(state.historyByYear).forEach((y) => { if (state.historyByYear[y]) delete state.historyByYear[y][id]; });
+        render();
+        toast("Deleted task");
+      };
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC_kcaxEzE0_vzjeEBDdcFrOWyYlAoO3VE",
-      authDomain: "cadence-b5a6f.firebaseapp.com",
-      projectId: "cadence-b5a6f",
-      storageBucket: "cadence-b5a6f.firebasestorage.app",
-      messagingSenderId: "56448545849",
-      appId: "1:56448545849:web:2160859096d103eb84c9e8",
-      measurementId: "G-PCSKB1T9J0"
-    };
+      function uncheckYear() {
+        state.historyByYear[state.activeYear] = {};
+        render();
+        toast(`Unchecked all ${state.activeYear} check-ins`);
+      }
 
-    const syncBadge = document.getElementById("syncBadge");
-    const syncText = document.getElementById("syncText");
-    const authBtn = document.getElementById("authBtn");
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const provider = new GoogleAuthProvider();
-
-      let currentUser = null;
-      let unsubscribeCloud = null;
-      let applyingRemote = false;
-
-      window.__cadenceSetSyncHook((nextState) => {
-        if (!currentUser || applyingRemote) return;
-        const docRef = doc(db, "users", currentUser.uid, "appData", "cadenceState");
-        setDoc(docRef, nextState).catch(() => {
-          syncText.textContent = "Sync Error";
-          syncBadge.classList.remove("synced");
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          cadenceFilter = btn.dataset.cadence;
+          render();
         });
       });
 
-      authBtn.addEventListener("click", async () => {
-        if (currentUser) await signOut(auth);
-        else {
-          try { await signInWithRedirect(auth, provider); }
-          catch (err) { alert("Sign-in failed: " + (err.message || err)); }
-        }
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim();
+        render();
       });
 
-      onAuthStateChanged(auth, (user) => {
+      document.getElementById("yearSelect").addEventListener("change", (e) => {
+        state.activeYear = Number(e.target.value);
+        if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+        render();
+      });
+
+      document.getElementById("demoToggleBtn").addEventListener("click", window.toggleDemo);
+      document.getElementById("loadDemoModalBtn").addEventListener("click", () => { window.toggleDemo(); closeModal("historyModal"); });
+      document.getElementById("uncheckYearBtn").addEventListener("click", uncheckYear);
+      document.getElementById("modalUncheckBtn").addEventListener("click", () => { uncheckYear(); closeModal("historyModal"); });
+      document.getElementById("historyBtn").addEventListener("click", () => openModal("historyModal"));
+      document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
+      document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
+
+      document.getElementById("authBtn").addEventListener("click", () => {
+        state.signedIn = !state.signedIn;
+        render();
+        toast(state.signedIn ? "Preview: Signed in as cadence" : "Preview: Local Only");
+      });
+
+      document.getElementById("saveTaskBtn").addEventListener("click", () => {
+        const name = document.getElementById("taskName").value.trim();
+        if (!name) return;
+        const id = "t_" + Date.now();
+        state.tasks.push({
+          id,
+          name,
+          cadence: document.getElementById("taskCadence").value || "Daily",
+          target: Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365))
+        });
+        document.getElementById("taskName").value = "";
+        closeModal("taskModal");
+        render();
+        toast(`Added "${name}"`);
+      });
+
+      document.getElementById("rolloverBtn").addEventListener("click", () => {
+        state.activeYear += 1;
+        if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+        closeModal("historyModal");
+        render();
+        toast(`Switched to ${state.activeYear}`);
+      });
+
+      document.getElementById("wipeBtn").addEventListener("click", () => {
+        state.tasks = [];
+        state.historyByYear = { [CURRENT_YEAR]: {} };
+        state.demoLoaded = false;
+        closeModal("historyModal");
+        render();
+        toast("Reset to clean slate");
+      });
+
+      document.getElementById("icsBtn").addEventListener("click", () => {
+        const t = document.getElementById("reminderTime").value || "20:00";
+        closeModal("reminderModal");
+        toast(`Daily .ics alert set for ${t}`);
+      });
+
+      document.querySelectorAll(".modal-bg").forEach((bg) => {
+        bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
