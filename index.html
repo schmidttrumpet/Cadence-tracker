@@ -463,6 +463,8 @@
     let searchQuery = "";
     let syncPush = null;
     const monthByTask = {};
+    const viewByTask = {};
+const weekAnchorByTask = {};
 
     function toISO(y, m, d) {
       return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
