@@ -518,6 +518,30 @@ const weekAnchorByTask = {};
         });
       });
     }
+    function startOfWeek(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - d.getDay());
+  return d;
+}
+
+function renderWeekGrid(task, anchorDate, doneSet) {
+  const start = startOfWeek(anchorDate);
+  const color = task.color || COLORS[0];
+  const labels = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  let html = `<div class="week-grid">`;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const iso = toISO(d.getFullYear(), d.getMonth(), d.getDate());
+    const done = doneSet.has(iso);
+    html += `
+      <div class="week-cell">
+        <div class="dow">${labels[i]}</div>
+        <button type="button" class="week-day-btn ${done ? "done" : ""}" style="${done ? `background:${color}` : ""}" onclick="toggleDay('${task.id}','${iso}')">${d.getDate()}</button>
+      </div>
+    `;
+  }
+  return html + `</div>`;
+}
 
     function renderMonthGrid(task, year, monthIdx, doneSet) {
   const firstDow = new Date(year, monthIdx, 1).getDay();
