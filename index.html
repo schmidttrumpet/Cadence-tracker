@@ -221,13 +221,19 @@
     .task-meta { margin-top: 3px; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .ytd-pill { font-weight: 700; }
 
-    .month-bar {
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+   .dow-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.month-bar {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
     .month-label { font-weight: 600; font-size: 0.92rem; }
     .dow-grid, .days-grid {
       display: grid;
