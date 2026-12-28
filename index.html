@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cadence — Habit &amp; Task Tracker (Preview)</title>
+  <title>Cadence — Habit &amp; Task Tracker</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -33,7 +33,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Sticky white header matching screenshot */
+    /* Sticky light-mode header */
     header {
       position: sticky;
       top: 0;
@@ -185,7 +185,7 @@
 
     .banner.open { display: block; }
 
-    /* 2x2 KPI Grid */
+    /* 2x2 KPI Summary Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -254,13 +254,6 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
-    .filter-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
     .search-box {
       position: relative;
       min-width: 240px;
@@ -276,7 +269,7 @@
       color: var(--text);
     }
 
-    /* Dashed Empty State */
+    /* Clean Empty State */
     .empty-card {
       background: var(--surface);
       border: 2px dashed var(--border-strong);
@@ -312,14 +305,7 @@
       line-height: 1.5;
     }
 
-    .empty-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    /* Populated Task Cards */
+    /* Task Cards & 7-Row Year Heatmap */
     .task-list { display: grid; gap: 14px; }
 
     .task-card {
@@ -381,33 +367,73 @@
       font-size: 0.74rem;
     }
 
-    .heatmap-wrap {
+    .ytd-pill {
+      font-weight: 700;
+      color: var(--task-color, var(--indigo));
+    }
+
+    .month-nav {
       margin-top: 14px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
-    .heatmap {
+    .month-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .month-grid {
+      margin-top: 10px;
       display: grid;
-      grid-template-rows: repeat(7, 12px);
-      grid-auto-flow: column;
-      grid-auto-columns: 12px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .dow-label {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding-bottom: 2px;
+    }
+
+    .day-box {
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 3px;
-      width: max-content;
-    }
-
-    .hm-cell {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 0;
       cursor: pointer;
+      padding: 0;
     }
 
-    .hm-cell.done { background: var(--indigo); border-color: var(--indigo); }
-    .hm-cell.future { opacity: 0.3; cursor: default; }
+    .day-box.done {
+      background: var(--task-color, var(--indigo));
+      border-color: var(--task-color, var(--indigo));
+      color: #fff;
+    }
+
+    .day-box.empty {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .day-box.future {
+      opacity: 0.35;
+      cursor: default;
+    }
 
     /* Modals */
     .modal-bg {
@@ -425,29 +451,28 @@
     .modal-bg.open { display: flex; }
 
     .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
-    }
-
-    .modal h3 { margin: 0 0 12px; font-size: 1.1rem; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
-    .field input, .field select {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-    }
-
     .modal-stack { display: grid; gap: 8px; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
+    }
 
     .toast {
       position: fixed;
@@ -486,8 +511,6 @@
 
       <div class="toolbar">
         <select id="yearSelect" aria-label="Year"></select>
-        <button id="uncheckYearBtn" class="btn" type="button">↺ Uncheck All 2026</button>
-        <button id="historyBtn" class="btn icon-btn" type="button" title="History &amp; Reset" aria-label="History &amp; Reset">⚙</button>
         <button id="reminderBtn" class="btn icon-btn" type="button" title="Reminder" aria-label="Reminder">🔔</button>
         <span id="syncPill" class="sync-pill"><span class="dot"></span><span id="syncLabel">Local Only</span></span>
         <button id="authBtn" class="btn" type="button">Sign in with Google</button>
@@ -526,7 +549,6 @@
         <button class="seg-btn" data-cadence="Monthly" type="button">Monthly</button>
       </div>
       <div class="filter-right">
-        <button id="demoToggleBtn" class="btn" type="button">Load Demo Tasks</button>
         <div class="search-box">
           <input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks" />
         </div>
@@ -556,25 +578,13 @@
         <label for="taskTarget">Yearly Target (days)</label>
         <input id="taskTarget" type="number" min="1" max="366" value="365" />
       </div>
+      <div class="field">
+        <label>Task Color</label>
+        <div id="colorSwatches" class="swatch-row" role="radiogroup" aria-label="Task Color"></div>
+      </div>
       <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('taskModal')">Cancel</button>
         <button id="saveTaskBtn" class="btn btn-primary" type="button">Add Task</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- History & Reset Modal -->
-  <div id="historyModal" class="modal-bg">
-    <div class="modal">
-      <h3>History &amp; Reset</h3>
-      <div class="modal-stack">
-        <button id="modalUncheckBtn" class="btn" type="button">↺ Uncheck All for Selected Year</button>
-        <button id="rolloverBtn" class="btn" type="button">Roll Over to Next Year</button>
-        <button id="loadDemoModalBtn" class="btn" type="button">Toggle Demo Tasks</button>
-        <button id="wipeBtn" class="btn btn-danger" type="button">Reset to Clean Slate</button>
-      </div>
-      <div class="modal-foot">
-        <button class="btn" type="button" onclick="closeModal('historyModal')">Close</button>
       </div>
     </div>
   </div>
@@ -589,7 +599,7 @@
       </div>
       <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('reminderModal')">Close</button>
-        <button id="icsBtn" class="btn btn-primary" type="button">Preview .ics Alert</button>
+        <button id="icsBtn" class="btn btn-primary" type="button">Download .ics Alert</button>
       </div>
     </div>
   </div>
@@ -600,48 +610,25 @@
     (function () {
       const CURRENT_YEAR = 2026;
       const TODAY = "2026-12-27";
+      const COLORS = ["#4f46e5", "#16a34a", "#0ea5e9", "#f59e0b", "#ec4899", "#ef4444", "#8b5cf6"];
+      const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const DOWS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
       function toISO(d) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
 
-      function buildDemoDates(startMonth, stepDays, count, includeToday) {
-        const set = new Set();
-        const cursor = new Date(CURRENT_YEAR, startMonth, 2);
-        while (set.size < count && cursor <= new Date(CURRENT_YEAR, 11, 26)) {
-          set.add(toISO(cursor));
-          cursor.setDate(cursor.getDate() + stepDays);
-        }
-        if (includeToday) set.add(TODAY);
-        return Array.from(set).sort();
-      }
-
-      function createDemoTasks() {
-        return [
-          { id: "d1", name: "Morning Walk", cadence: "Daily", target: 180 },
-          { id: "d2", name: "Weekly Review", cadence: "Weekly", target: 52 }
-        ];
-      }
-
-      function createDemoHistory() {
-        return {
-          [CURRENT_YEAR]: {
-            d1: buildDemoDates(0, 2, 180, true),
-            d2: buildDemoDates(0, 7, 26, false)
-          }
-        };
-      }
-
       let state = {
         activeYear: CURRENT_YEAR,
         signedIn: false,
-        demoLoaded: false,
         tasks: [],
         historyByYear: { [CURRENT_YEAR]: {} }
       };
 
       let cadenceFilter = "All";
       let searchQuery = "";
+      let selectedColor = COLORS[0];
+      const taskMonthIndex = {};
       let toastTimer = null;
 
       function toast(msg) {
@@ -658,15 +645,33 @@
         }[m]));
       }
 
-      function buildGrid(taskId, year, set) {
-        const start = new Date(year, 0, 1);
-        const end = new Date(year, 11, 31);
-        let html = "";
-        for (let p = 0; p < start.getDay(); p++) html += `<span style="visibility:hidden"></span>`;
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-          const iso = toISO(d);
+      function renderSwatches() {
+        const wrap = document.getElementById("colorSwatches");
+        wrap.innerHTML = COLORS.map((c) =>
+          `<button type="button" class="swatch-btn ${c === selectedColor ? "active" : ""}" style="background:${c}" aria-label="Color ${c}" onclick="pickTaskColor('${c}')"></button>`
+        ).join("");
+      }
+
+      window.pickTaskColor = (c) => {
+        selectedColor = c;
+        renderSwatches();
+      };
+
+      function buildMonthGrid(taskId, year, monthIdx, set) {
+        const firstDay = new Date(year, monthIdx, 1);
+        const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+        const leadingBlanks = firstDay.getDay();
+
+        let html = DOWS.map((d) => `<div class="dow-label">${d}</div>`).join("");
+        for (let i = 0; i < leadingBlanks; i++) {
+          html += `<span class="day-box empty" aria-hidden="true"></span>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const future = year > CURRENT_YEAR || (year === CURRENT_YEAR && iso > TODAY);
-          html += `<button type="button" class="hm-cell ${set.has(iso) ? "done" : ""} ${future ? "future" : ""}" title="${iso}" ${future ? "disabled" : ""} onclick="toggleDate('${taskId}','${iso}')"></button>`;
+          const done = set.has(iso);
+          html += `<button type="button" class="day-box ${done ? "done" : ""} ${future ? "future" : ""}" title="${iso}" ${future ? "disabled" : ""} onclick="toggleDate('${taskId}','${iso}')">${day}${done ? "✓" : ""}</button>`;
         }
         return html;
       }
@@ -674,7 +679,6 @@
       function render() {
         const years = Array.from(new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)])).sort((a, b) => b - a);
         document.getElementById("yearSelect").innerHTML = years.map((y) => `<option value="${y}" ${y === state.activeYear ? "selected" : ""}>${y} (Active)</option>`).join("");
-        document.getElementById("uncheckYearBtn").textContent = `↺ Uncheck All ${state.activeYear}`;
         document.getElementById("kpiYearLabel").textContent = `${state.activeYear} Check-ins`;
 
         const pill = document.getElementById("syncPill");
@@ -713,8 +717,6 @@
         document.getElementById("kpiRate").textContent = `${avgRate}%`;
         document.getElementById("kpiTargets").innerHTML = `${targetsMet} <span>/ ${activeCount}</span>`;
 
-        document.getElementById("demoToggleBtn").textContent = state.demoLoaded ? "Clear Demo Tasks" : "Load Demo Tasks";
-
         const filtered = state.tasks.filter((t) => {
           const matchesCadence = cadenceFilter === "All" || (t.cadence || "Daily") === cadenceFilter;
           const matchesSearch = !searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -730,56 +732,58 @@
               <p>Your tracker starts completely clean with zero sample data. Create your first task to start tracking streaks and yearly check-ins.</p>
               <div class="empty-actions">
                 <button class="btn btn-primary" type="button" onclick="openModal('taskModal')">+ Create Your First Task</button>
-                <button class="btn" type="button" onclick="toggleDemo()">Preview Sample Habit Card</button>
               </div>
             </div>
           `;
           return;
         }
 
+        const defaultMonth = state.activeYear === CURRENT_YEAR ? 11 : 0;
         area.innerHTML = `<div class="task-list">${filtered.map((t) => {
           const arr = Array.isArray(yearMap[t.id]) ? yearMap[t.id] : [];
           const set = new Set(arr);
           const doneToday = state.activeYear === CURRENT_YEAR && set.has(TODAY);
           const target = Math.max(1, Number(t.target) || 365);
+          const ytdPct = Math.min(100, Math.round((arr.length / target) * 100));
+          const color = t.color || COLORS[0];
+          const monthIdx = typeof taskMonthIndex[t.id] === "number" ? taskMonthIndex[t.id] : defaultMonth;
+
           return `
-            <div class="task-card">
+            <div class="task-card" style="--task-color:${color}">
               <div class="task-top">
                 <div class="task-left">
-                  <button class="check-btn ${doneToday ? "done" : ""}" type="button" onclick="toggleDate('${t.id}','${TODAY}')">✓</button>
+                  <button class="check-btn ${doneToday ? "done" : ""}" style="${doneToday ? `background:${color};border-color:${color}` : `border-color:${color}`}" type="button" onclick="toggleDate('${t.id}','${TODAY}')">✓</button>
                   <div>
                     <div class="task-title">${esc(t.name)}</div>
                     <div class="task-meta">
-                      <span class="cadence-tag">${esc(t.cadence || "Daily")}</span>
+                      <span class="cadence-tag" style="background:${color}1a;color:${color}">${esc(t.cadence || "Daily")}</span>
                       <span>${arr.length} / ${target} check-ins</span>
+                      <span class="ytd-pill">${ytdPct}% YTD</span>
                     </div>
                   </div>
                 </div>
                 <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
               </div>
-              <div class="heatmap-wrap">
-                <div class="heatmap">${buildGrid(t.id, state.activeYear, set)}</div>
+              <div class="month-nav">
+                <button class="btn" type="button" ${monthIdx === 0 ? "disabled" : ""} onclick="shiftMonth('${t.id}', -1)">&lt; Prev</button>
+                <div class="month-title">${MONTHS[monthIdx]} ${state.activeYear}</div>
+                <button class="btn" type="button" ${monthIdx === 11 ? "disabled" : ""} onclick="shiftMonth('${t.id}', 1)">Next &gt;</button>
               </div>
+              <div class="month-grid">${buildMonthGrid(t.id, state.activeYear, monthIdx, set)}</div>
             </div>
           `;
         }).join("")}</div>`;
       }
 
-      window.openModal = (id) => document.getElementById(id).classList.add("open");
+      window.openModal = (id) => {
+        if (id === "taskModal") renderSwatches();
+        document.getElementById(id).classList.add("open");
+      };
       window.closeModal = (id) => document.getElementById(id).classList.remove("open");
 
-      window.toggleDemo = () => {
-        if (state.demoLoaded) {
-          state.tasks = [];
-          state.historyByYear = { [CURRENT_YEAR]: {} };
-          state.demoLoaded = false;
-          toast("Cleared demo tasks");
-        } else {
-          state.tasks = createDemoTasks();
-          state.historyByYear = createDemoHistory();
-          state.demoLoaded = true;
-          toast("Loaded demo habit cards");
-        }
+      window.shiftMonth = (taskId, delta) => {
+        const current = typeof taskMonthIndex[taskId] === "number" ? taskMonthIndex[taskId] : 11;
+        taskMonthIndex[taskId] = Math.max(0, Math.min(11, current + delta));
         render();
       };
 
@@ -796,15 +800,10 @@
       window.deleteTask = (id) => {
         state.tasks = state.tasks.filter((t) => t.id !== id);
         Object.keys(state.historyByYear).forEach((y) => { if (state.historyByYear[y]) delete state.historyByYear[y][id]; });
+        delete taskMonthIndex[id];
         render();
         toast("Deleted task");
       };
-
-      function uncheckYear() {
-        state.historyByYear[state.activeYear] = {};
-        render();
-        toast(`Unchecked all ${state.activeYear} check-ins`);
-      }
 
       document.querySelectorAll(".seg-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -826,11 +825,6 @@
         render();
       });
 
-      document.getElementById("demoToggleBtn").addEventListener("click", window.toggleDemo);
-      document.getElementById("loadDemoModalBtn").addEventListener("click", () => { window.toggleDemo(); closeModal("historyModal"); });
-      document.getElementById("uncheckYearBtn").addEventListener("click", uncheckYear);
-      document.getElementById("modalUncheckBtn").addEventListener("click", () => { uncheckYear(); closeModal("historyModal"); });
-      document.getElementById("historyBtn").addEventListener("click", () => openModal("historyModal"));
       document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
       document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
 
@@ -848,29 +842,15 @@
           id,
           name,
           cadence: document.getElementById("taskCadence").value || "Daily",
-          target: Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365))
+          target: Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365)),
+          color: selectedColor
         });
+        taskMonthIndex[id] = state.activeYear === CURRENT_YEAR ? 11 : 0;
         document.getElementById("taskName").value = "";
+        selectedColor = COLORS[0];
         closeModal("taskModal");
         render();
         toast(`Added "${name}"`);
-      });
-
-      document.getElementById("rolloverBtn").addEventListener("click", () => {
-        state.activeYear += 1;
-        if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
-        closeModal("historyModal");
-        render();
-        toast(`Switched to ${state.activeYear}`);
-      });
-
-      document.getElementById("wipeBtn").addEventListener("click", () => {
-        state.tasks = [];
-        state.historyByYear = { [CURRENT_YEAR]: {} };
-        state.demoLoaded = false;
-        closeModal("historyModal");
-        render();
-        toast("Reset to clean slate");
       });
 
       document.getElementById("icsBtn").addEventListener("click", () => {
@@ -883,6 +863,7 @@
         bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
       });
 
+      renderSwatches();
       render();
     })();
   </script>
