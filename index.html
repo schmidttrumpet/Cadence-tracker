@@ -468,19 +468,19 @@
     }
 
     function renderMonthGrid(task, year, monthIdx, doneSet) {
-      const firstDow = new Date(year, monthIdx, 1).getDay();
-      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-      const color = task.color || COLORS[0];
-      let cells = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d) => `<div class="dow">${d}</div>`).join("");
-      cells += `<div class="days-grid">`;
-      for (let i = 0; i < firstDow; i++) cells += `<span class="day-btn empty"></span>`;
-      for (let day = 1; day <= daysInMonth; day++) {
-        const iso = toISO(year, monthIdx, day);
-        const done = doneSet.has(iso);
-        cells += `<button type="button" class="day-btn ${done ? "done" : ""}" style="${done ? `background:${color}` : ""}" onclick="toggleDay('${task.id}','${iso}')">${day}</button>`;
-      }
-      return cells + `</div>`;
-    }
+  const firstDow = new Date(year, monthIdx, 1).getDay();
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const color = task.color || COLORS[0];
+  const headers = `<div class="dow-row">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d) => `<div class="dow">${d}</div>`).join("")}</div>`;
+  let cells = `<div class="days-grid">`;
+  for (let i = 0; i < firstDow; i++) cells += `<span class="day-btn empty"></span>`;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = toISO(year, monthIdx, day);
+    const done = doneSet.has(iso);
+    cells += `<button type="button" class="day-btn ${done ? "done" : ""}" style="${done ? `background:${color}` : ""}" onclick="toggleDay('${task.id}','${iso}')">${day}</button>`;
+  }
+  return headers + cells + `</div>`;
+}
 
     function render() {
       const years = Array.from(new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)])).sort((a, b) => b - a);
