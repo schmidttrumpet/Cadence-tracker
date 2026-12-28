@@ -606,6 +606,7 @@ function renderWeekGrid(task, anchorDate, doneSet) {
      const navLabel = view === "week"
        ? `${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[weekEnd.getMonth()].slice(0,3)} ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`
        : `${MONTHS[mIdx]} ${state.activeYear}`;
+        const color = t.color || COLORS[0];
      const calendarHtml = view === "week"
        ? renderWeekGrid(t, anchor, set)
        : renderMonthGrid(t, state.activeYear, mIdx, set);
