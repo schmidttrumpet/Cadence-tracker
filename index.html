@@ -647,19 +647,24 @@ function renderWeekGrid(task, anchorDate, doneSet) {
 
     window.openModal = (id) => { if (id === "taskModal") buildSwatches(); document.getElementById(id).classList.add("open"); };
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
-    window.shiftMonth = (id, delta) => {
-      const cur = monthByTask[id] ?? (state.activeYear === CURRENT_YEAR ? NOW.getMonth() : 0);
-      monthByTask[id] = (cur + delta + 12) % 12;
-      render();
-    };
-    window.toggleDay = (id, iso) => {
-      if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
-      const list = Array.isArray(state.historyByYear[state.activeYear][id]) ? [...state.historyByYear[state.activeYear][id]] : [];
-      const idx = list.indexOf(iso);
-      if (idx >= 0) list.splice(idx, 1); else list.push(iso);
-      state.historyByYear[state.activeYear][id] = list;
-      saveLocalAndSync(); render();
-    };
+    window.setTaskView = (id, view) => {
+   viewByTask[id] = view;
+   render();
+ };
+ window.shiftPeriod = (id, delta) => {
+   if ((viewByTask[id] || "month") === "week") {
+     const cur = weekAnchorByTask[id]
+       ? new Date(weekAnchorByTask[id] + "T12:00:00")
+       : (state.activeYear === CURRENT_YEAR ? NOW : new Date(state.activeYear, 0, 1));
+     cur.setDate(cur.getDate() + delta * 7);
+     weekAnchorByTask[id] = toISO(cur.getFullYear(), cur.getMonth(), cur.getDate());
+     state.activeYear = cur.getFullYear();
+   } else {
+     const cur = monthByTask[id] ?? (state.activeYear === CURRENT_YEAR ? NOW.getMonth() : 0);
+     monthByTask[id] = (cur + delta + 12) % 12;
+   }
+   render();
+ };
     window.deleteTask = (id) => {
       if (!confirm("Delete this task?")) return;
       state.tasks = state.tasks.filter((t) => t.id !== id);
