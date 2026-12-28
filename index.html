@@ -7,19 +7,16 @@
   <style>
     :root {
       --bg: #0b1120;
-      --bg-glow: radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.16), transparent 42%),
-                 radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.10), transparent 38%);
-      --surface: rgba(30, 41, 59, 0.78);
-      --surface-solid: #1e293b;
-      --surface-2: rgba(51, 65, 85, 0.65);
+      --surface: #162033;
+      --surface-2: #22304a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --success: #10b981;
       --danger: #ef4444;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
+      --border: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(148, 163, 184, 0.35);
       --radius: 18px;
       --shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
     }
@@ -30,8 +27,6 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: var(--bg-glow);
-      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
@@ -41,9 +36,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 17, 32, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(11, 17, 32, 0.92);
       border-bottom: 1px solid var(--border);
       padding: 14px 20px;
     }
@@ -58,31 +51,21 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .logo-mark {
       width: 34px;
       height: 34px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #3b82f6, #10b981);
+      background: #2563eb;
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 1rem;
       color: #fff;
-      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 750;
-      letter-spacing: -0.025em;
-    }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 750; letter-spacing: -0.025em; }
 
     .sync-badge {
       font-size: 0.72rem;
@@ -97,30 +80,17 @@
       gap: 6px;
     }
 
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: #64748b;
-    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 999px; background: #64748b; }
 
     .sync-badge.synced {
       color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.4);
-      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
     }
 
-    .sync-badge.synced .sync-dot {
-      background: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
-    }
+    .sync-badge.synced .sync-dot { background: #10b981; }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     select, button, input { font: inherit; }
 
@@ -133,34 +103,20 @@
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.16s ease;
     }
 
-    .btn:hover, select:hover {
-      background: var(--surface-2);
-      border-color: rgba(148, 163, 184, 0.45);
-      transform: translateY(-1px);
-    }
+    .btn:hover, select:hover { background: var(--surface-2); }
 
     .btn-primary {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      border-color: rgba(96, 165, 250, 0.5);
+      background: var(--accent);
+      border-color: #60a5fa;
       color: #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     }
 
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    }
+    .btn-primary:hover { background: var(--accent-hover); }
 
-    .btn-danger {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.16);
-    }
+    .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.16); }
 
     .btn-ghost {
       background: transparent;
@@ -170,16 +126,9 @@
       font-size: 0.78rem;
     }
 
-    .btn-ghost:hover {
-      color: var(--text);
-      background: var(--surface-2);
-    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
 
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 26px 20px 84px;
-    }
+    main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 84px; }
 
     .banner {
       background: rgba(245, 158, 11, 0.14);
@@ -201,7 +150,6 @@
 
     .stat-card {
       background: var(--surface);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px 20px;
@@ -217,17 +165,8 @@
       font-weight: 600;
     }
 
-    .stat-value {
-      font-size: 1.9rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-
-    .stat-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .stat-value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
     .empty-state {
       background: var(--surface);
@@ -239,32 +178,17 @@
       box-shadow: var(--shadow);
     }
 
-    .empty-state h2 {
-      color: var(--text);
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-    }
+    .empty-state h2 { color: var(--text); margin: 0 0 8px; font-size: 1.35rem; }
+    .empty-state p { margin: 0 auto 22px; font-size: 0.95rem; max-width: 420px; }
 
-    .empty-state p {
-      margin: 0 0 22px;
-      font-size: 0.95rem;
-      max-width: 420px;
-      margin-inline: auto;
-    }
-
-    .task-list {
-      display: grid;
-      gap: 16px;
-    }
+    .task-list { display: grid; gap: 16px; }
 
     .task-card {
       background: var(--surface);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
       box-shadow: var(--shadow);
-      transition: border-color 0.2s ease, transform 0.2s ease;
       position: relative;
       overflow: hidden;
     }
@@ -279,10 +203,6 @@
       background: var(--task-color, #3b82f6);
     }
 
-    .task-card:hover {
-      border-color: var(--border-strong);
-    }
-
     .task-top {
       display: flex;
       flex-wrap: wrap;
@@ -292,19 +212,14 @@
       margin-bottom: 16px;
     }
 
-    .task-info {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 240px;
-    }
+    .task-info { display: flex; align-items: center; gap: 14px; min-width: 240px; }
 
     .check-btn {
       width: 42px;
       height: 42px;
       border-radius: 13px;
       border: 2px solid var(--border-strong);
-      background: rgba(15, 23, 42, 0.5);
+      background: #0f172a;
       color: transparent;
       display: grid;
       place-items: center;
@@ -312,33 +227,16 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.16s ease;
-    }
-
-    .check-btn:hover {
-      border-color: var(--task-color, #3b82f6);
-      transform: scale(1.05);
     }
 
     .check-btn.done {
       background: var(--task-color, #10b981);
       border-color: var(--task-color, #10b981);
       color: #020617;
-      box-shadow: 0 0 18px color-mix(in srgb, var(--task-color, #10b981) 45%, transparent);
     }
 
-    .task-title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .task-title {
-      font-weight: 700;
-      font-size: 1.12rem;
-      letter-spacing: -0.015em;
-    }
+    .task-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .task-title { font-weight: 700; font-size: 1.12rem; letter-spacing: -0.015em; }
 
     .cat-pill {
       font-size: 0.7rem;
@@ -347,9 +245,9 @@
       letter-spacing: 0.05em;
       padding: 3px 8px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--task-color, #3b82f6) 18%, transparent);
-      color: color-mix(in srgb, var(--task-color, #3b82f6) 80%, #ffffff);
-      border: 1px solid color-mix(in srgb, var(--task-color, #3b82f6) 35%, transparent);
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
     }
 
     .task-meta {
@@ -362,57 +260,569 @@
       margin-top: 5px;
     }
 
-    .streak-chip {
-      color: #fbbf24;
-      font-weight: 600;
-    }
+    .streak-chip { color: #fbbf24; font-weight: 600; }
+    .task-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .task-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Progress Bar */
-    .progress-wrap {
-      margin-bottom: 16px;
-    }
+    .progress-wrap { margin-bottom: 16px; }
 
     .progress-track {
       height: 8px;
       width: 100%;
-      background: rgba(15, 23, 42, 0.7);
+      background: #0f172a;
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border);
     }
 
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--task-color, #3b82f6);
-      transition: width 0.35s ease;
-    }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--task-color, #3b82f6); }
 
-    /* Recent 14-day quick strip */
-    .recent-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .strip-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-right: 4px;
-      font-weight: 600;
-    }
+    .recent-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .strip-label { font-size: 0.74rem; color: var(--muted); margin-right: 4px; font-weight: 600; }
 
     .day-pill {
       width: 30px;
       height: 30px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: rgba(15,
+      background: #0f172a;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .day-pill.done {
+      background: var(--task-color, #10b981);
+      border-color: var(--task-color, #10b981);
+      color: #020617;
+    }
+
+    .day-pill.today { outline: 2px solid #f8fafc; outline-offset: 1px; }
+
+    .heatmap-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .heatmap-wrap.open { display: block; }
+    .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 13px);
+      grid-auto-flow: column;
+      grid-auto-columns: 13px;
+      gap: 4px;
+      width: max-content;
+    }
+
+    .hm-cell {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hm-cell.done { background: var(--task-color, #10b981); border-color: transparent; }
+    .hm-cell.future { opacity: 0.25; cursor: default; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h3 { margin: 0 0 14px; font-size: 1.18rem; font-weight: 700; }
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .color-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .color-swatch { width: 28px; height: 28px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+    .color-swatch.selected { border-color: #fff; transform: scale(1.12); }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .stack { display: grid; gap: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-mark">C</div>
+        <h1>Cadence</h1>
+        <span id="syncBadge" class="sync-badge"><span class="sync-dot"></span><span id="syncText">Local Only</span></span>
+      </div>
+
+      <div class="controls">
+        <select id="yearSelect" aria-label="Select Year"></select>
+        <button id="uncheckYearBtn" class="btn" type="button">↺ Uncheck All</button>
+        <button id="historyBtn" class="btn" type="button">History &amp; Reset</button>
+        <button id="reminderBtn" class="btn" type="button">Reminder</button>
+        <button id="newTaskBtn" class="btn btn-primary" type="button">+ New Task</button>
+        <button id="authBtn" class="btn" type="button">Sign in with Google</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="archiveBanner" class="banner"></div>
+
+    <section class="summary-row">
+      <div class="stat-card">
+        <div class="stat-label">Active Tasks</div>
+        <div id="statTasks" class="stat-value">0</div>
+        <div class="stat-sub">Tracked habits &amp; goals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed Today</div>
+        <div id="statToday" class="stat-value">0 / 0</div>
+        <div class="stat-sub" id="statTodayPct">0% done today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" id="statYearLabel">2026 Check-ins</div>
+        <div id="statYearTotal" class="stat-value">0</div>
+        <div class="stat-sub">Total logged this year</div>
+      </div>
+    </section>
+
+    <div id="taskContainer"></div>
+  </main>
+
+  <div id="taskModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Add New Task / Habit</h3>
+      <div class="field">
+        <label for="taskNameInput">Task Name</label>
+        <input id="taskNameInput" type="text" placeholder="e.g., Morning Walk, Trumpet Practice" />
+      </div>
+      <div class="field">
+        <label for="taskCategoryInput">Category</label>
+        <input id="taskCategoryInput" type="text" placeholder="e.g., Health, Music, Personal" value="Daily" />
+      </div>
+      <div class="field">
+        <label for="taskTargetInput">Yearly Target (days)</label>
+        <input id="taskTargetInput" type="number" min="1" max="366" value="365" />
+      </div>
+      <div class="field">
+        <label>Accent Color</label>
+        <div id="colorPicker" class="color-row"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModal('taskModal')">Cancel</button>
+        <button id="saveTaskBtn" class="btn btn-primary" type="button">Add Task</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>New Year &amp; History Controls</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
+        Switch years to view past archives, uncheck the selected year, or roll over to a fresh year cleanly.
+      </p>
+      <div class="stack">
+        <button id="modalUncheckBtn" class="btn" type="button">↺ Uncheck All for Selected Year</button>
+        <button id="rolloverYearBtn" class="btn" type="button">Roll Over to Next Year</button>
+        <button id="exportBtn" class="btn" type="button">Export JSON Backup</button>
+        <button id="wipeAllBtn" class="btn btn-danger" type="button">Delete All Tasks &amp; History</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModal('historyModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reminderModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Phone Check-in Reminder</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
+        Download a daily calendar alert (.ics) for your iPhone or iPad Calendar app.
+      </p>
+      <div class="field">
+        <label for="reminderTimeInput">Daily Time</label>
+        <input id="reminderTimeInput" type="time" value="20:00" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModal('reminderModal')">Close</button>
+        <button id="downloadIcsBtn" class="btn btn-primary" type="button">Download .ics Reminder</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "cadence_task_tracker_v5";
+    const CURRENT_YEAR = new Date().getFullYear();
+    const COLORS = ["#10b981", "#3b82f6", "#8b5cf6", "#f59e0b", "#ec4899", "#06b6d4", "#ef4444"];
+    let selectedColor = COLORS[0];
+    const openHeatmaps = new Set();
+
+    function toISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function todayISO() { return toISO(new Date()); }
+
+    function createEmptyState() {
+      return { activeYear: CURRENT_YEAR, tasks: [], historyByYear: { [CURRENT_YEAR]: {} }, updatedAt: Date.now() };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.historyByYear) parsed.historyByYear = { [CURRENT_YEAR]: {} };
+        if (!parsed.tasks) parsed.tasks = [];
+        if (!parsed.activeYear) parsed.activeYear = CURRENT_YEAR;
+        return parsed;
+      } catch {
+        return createEmptyState();
+      }
+    }
+
+    let state = loadLocalState();
+    let syncHook = null;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderColorPicker() {
+      const picker = document.getElementById("colorPicker");
+      picker.innerHTML = COLORS.map((c) =>
+        `<button type="button" class="color-swatch ${c === selectedColor ? "selected" : ""}" style="background:${c}" onclick="pickColor('${c}')"></button>`
+      ).join("");
+    }
+    window.pickColor = (c) => { selectedColor = c; renderColorPicker(); };
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      if (typeof syncHook === "function") syncHook(state);
+    }
+
+    function calcCurrentStreak(datesSet) {
+      let streak = 0;
+      const d = new Date();
+      if (!datesSet.has(toISO(d))) d.setDate(d.getDate() - 1);
+      while (datesSet.has(toISO(d))) { streak++; d.setDate(d.getDate() - 1); }
+      return streak;
+    }
+
+    function getRecentDays(count = 14) {
+      const days = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push({ iso: toISO(d), label: d.getDate() });
+      }
+      return days;
+    }
+
+    function buildHeatmapHTML(taskId, year, datesSet) {
+      const start = new Date(year, 0, 1);
+      const end = new Date(year, 11, 31);
+      const todayStr = todayISO();
+      let cells = "";
+      for (let p = 0; p < start.getDay(); p++) cells += `<span style="visibility:hidden"></span>`;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const iso = toISO(d);
+        const done = datesSet.has(iso);
+        const isFuture = iso > todayStr;
+        cells += `<button type="button" class="hm-cell ${done ? "done" : ""} ${isFuture ? "future" : ""}" title="${iso}" onclick="toggleDate('${taskId}','${iso}')"></button>`;
+      }
+      return cells;
+    }
+
+    function getYearsList() {
+      const years = new Set([CURRENT_YEAR, state.activeYear, ...Object.keys(state.historyByYear).map(Number)]);
+      return Array.from(years).filter(Boolean).sort((a, b) => b - a);
+    }
+
+    function render() {
+      const yearSelect = document.getElementById("yearSelect");
+      const years = getYearsList();
+      yearSelect.innerHTML = years
+        .map((y) => `<option value="${y}" ${y === state.activeYear ? "selected" : ""}>${y}</option>`)
+        .join("");
+
+      const yearMap = state.historyByYear[state.activeYear] || {};
+      const todayKey = todayISO();
+      const recentDays = getRecentDays(14);
+
+      document.getElementById("uncheckYearBtn").textContent = `↺ Uncheck All ${state.activeYear}`;
+      document.getElementById("statYearLabel").textContent = `${state.activeYear} Check-ins`;
+      document.getElementById("statTasks").textContent = state.tasks.length;
+
+      let completedToday = 0;
+      let totalYearCheckins = 0;
+      state.tasks.forEach((task) => {
+        const dates = Array.isArray(yearMap[task.id]) ? yearMap[task.id] : [];
+        if (dates.includes(todayKey)) completedToday++;
+        totalYearCheckins += dates.length;
+      });
+
+      const todayPct = state.tasks.length ? Math.round((completedToday / state.tasks.length) * 100) : 0;
+      document.getElementById("statToday").textContent = `${completedToday} / ${state.tasks.length}`;
+      document.getElementById("statTodayPct").textContent = `${todayPct}% done today`;
+      document.getElementById("statYearTotal").textContent = totalYearCheckins;
+
+      const archiveBanner = document.getElementById("archiveBanner");
+      if (state.activeYear < CURRENT_YEAR) {
+        archiveBanner.style.display = "block";
+        archiveBanner.textContent = `Viewing ${state.activeYear} archive. Switch back to ${CURRENT_YEAR} to log today's check-ins.`;
+      } else {
+        archiveBanner.style.display = "none";
+      }
+
+      const taskContainer = document.getElementById("taskContainer");
+      if (state.tasks.length === 0) {
+        taskContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>Clean slate for ${state.activeYear}</h2>
+            <p>Add your first daily habit or task to start tracking streaks, progress bars, and your yearly heatmap.</p>
+            <button class="btn btn-primary" type="button" onclick="openModal('taskModal')">+ Add Your First Task</button>
+          </div>
+        `;
+        return;
+      }
+
+      taskContainer.innerHTML = `<div class="task-list">${state.tasks.map((task, idx) => {
+        const color = task.color || COLORS[idx % COLORS.length];
+        const category = task.category || "Daily";
+        const dates = Array.isArray(yearMap[task.id]) ? yearMap[task.id] : [];
+        const datesSet = new Set(dates);
+        const doneToday = datesSet.has(todayKey);
+        const target = task.target || 365;
+        const pct = Math.min(100, Math.round((dates.length / target) * 100));
+        const streak = calcCurrentStreak(datesSet);
+        const isHmOpen = openHeatmaps.has(task.id);
+
+        const stripHtml = recentDays.map((d) =>
+          `<button type="button" class="day-pill ${datesSet.has(d.iso) ? "done" : ""} ${d.iso === todayKey ? "today" : ""}" title="${d.iso}" onclick="toggleDate('${task.id}','${d.iso}')">${d.label}</button>`
+        ).join("");
+
+        return `
+          <div class="task-card" style="--task-color:${color}">
+            <div class="task-top">
+              <div class="task-info">
+                <button class="check-btn ${doneToday ? "done" : ""}" type="button" title="Toggle today" onclick="toggleDate('${task.id}','${todayKey}')">✓</button>
+                <div>
+                  <div class="task-title-row">
+                    <span class="task-title">${escapeHtml(task.name)}</span>
+                    <span class="cat-pill">${escapeHtml(category)}</span>
+                  </div>
+                  <div class="task-meta">
+                    <span><strong>${dates.length}</strong> / ${target} days (${pct}%)</span>
+                    <span class="streak-chip">🔥 ${streak}-day streak</span>
+                  </div>
+                </div>
+              </div>
+              <div class="task-actions">
+                <button class="btn btn-ghost" type="button" onclick="toggleHeatmap('${task.id}')">${isHmOpen ? "Hide Year Grid" : "Year Grid"}</button>
+                <button class="btn btn-ghost" style="color:#fca5a5" type="button" onclick="deleteTask('${task.id}')">Delete</button>
+              </div>
+            </div>
+            <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+            <div class="recent-strip"><span class="strip-label">Last 14 days:</span>${stripHtml}</div>
+            <div class="heatmap-wrap ${isHmOpen ? "open" : ""}">
+              <div class="heatmap-scroll"><div class="heatmap-grid">${isHmOpen ? buildHeatmapHTML(task.id, state.activeYear, datesSet) : ""}</div></div>
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    window.openModal = (id) => document.getElementById(id).classList.add("open");
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+    window.toggleHeatmap = (taskId) => {
+      if (openHeatmaps.has(taskId)) openHeatmaps.delete(taskId); else openHeatmaps.add(taskId);
+      render();
+    };
+    window.toggleDate = (taskId, dateISO) => {
+      if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+      const list = Array.isArray(state.historyByYear[state.activeYear][taskId]) ? [...state.historyByYear[state.activeYear][taskId]] : [];
+      const idx = list.indexOf(dateISO);
+      if (idx >= 0) list.splice(idx, 1); else list.push(dateISO);
+      state.historyByYear[state.activeYear][taskId] = list;
+      saveState(); render();
+    };
+    window.deleteTask = (taskId) => {
+      if (!confirm("Delete this task and its check-ins?")) return;
+      state.tasks = state.tasks.filter((t) => t.id !== taskId);
+      Object.keys(state.historyByYear).forEach((yr) => { if (state.historyByYear[yr]) delete state.historyByYear[yr][taskId]; });
+      saveState(); render();
+    };
+
+    function uncheckActiveYear() {
+      if (!confirm(`Uncheck all completed entries for ${state.activeYear}?`)) return;
+      state.historyByYear[state.activeYear] = {};
+      saveState(); render();
+    }
+
+    document.getElementById("yearSelect").addEventListener("change", (e) => {
+      state.activeYear = Number(e.target.value);
+      if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+      saveState(); render();
+    });
+    document.getElementById("uncheckYearBtn").addEventListener("click", uncheckActiveYear);
+    document.getElementById("modalUncheckBtn").addEventListener("click", () => { uncheckActiveYear(); closeModal("historyModal"); });
+    document.getElementById("historyBtn").addEventListener("click", () => openModal("historyModal"));
+    document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
+    document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
+
+    document.getElementById("saveTaskBtn").addEventListener("click", () => {
+      const nameInput = document.getElementById("taskNameInput");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const category = document.getElementById("taskCategoryInput").value.trim() || "Daily";
+      const target = Math.max(1, Math.min(366, Number(document.getElementById("taskTargetInput").value) || 365));
+      state.tasks.push({ id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name, category, target, color: selectedColor });
+      nameInput.value = "";
+      saveState(); render(); closeModal("taskModal");
+    });
+
+    document.getElementById("rolloverYearBtn").addEventListener("click", () => {
+      const nextYear = Math.max(CURRENT_YEAR, state.activeYear) + 1;
+      state.activeYear = nextYear;
+      if (!state.historyByYear[nextYear]) state.historyByYear[nextYear] = {};
+      saveState(); render(); closeModal("historyModal");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `cadence-backup-${state.activeYear}.json`; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("wipeAllBtn").addEventListener("click", () => {
+      if (!confirm("Delete ALL tasks and ALL yearly history across every synced device?")) return;
+      state = createEmptyState();
+      saveState(); render(); closeModal("historyModal");
+    });
+
+    document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+      const timeVal = document.getElementById("reminderTimeInput").value || "20:00";
+      const [hh, mm] = timeVal.split(":");
+      const dtStart = todayISO().replace(/-/g, "") + "T" + hh + mm + "00";
+      const ics = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cadence//Habit Tracker//EN", "BEGIN:VEVENT",
+        `UID:cadence-${Date.now()}@local`, `DTSTAMP:${dtStart}Z`, `DTSTART:${dtStart}`,
+        "RRULE:FREQ=DAILY", "SUMMARY:Cadence Daily Check-in",
+        "DESCRIPTION:Open Cadence and check off today's habits.", "END:VEVENT", "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "cadence-daily-reminder.ics"; a.click();
+      URL.revokeObjectURL(url); closeModal("reminderModal");
+    });
+
+    window.__cadenceSetSyncHook = (fn) => { syncHook = fn; };
+    window.__cadenceApplyRemoteState = (remote) => {
+      state = {
+        activeYear: remote.activeYear || CURRENT_YEAR,
+        tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
+        historyByYear: remote.historyByYear || { [CURRENT_YEAR]: {} },
+        updatedAt: remote.updatedAt || Date.now()
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      render();
+    };
+    window.__cadenceGetState = () => state;
+
+    renderColorPicker();
+    render();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC_kcaxEzE0_vzjeEBDdcFrOWyYlAoO3VE",
+      authDomain: "cadence-b5a6f.firebaseapp.com",
+      projectId: "cadence-b5a6f",
+      storageBucket: "cadence-b5a6f.firebasestorage.app",
+      messagingSenderId: "56448545849",
+      appId: "1:56448545849:web:2160859096d103eb84c9e8",
+      measurementId: "G-PCSKB1T9J0"
+    };
+
+    const syncBadge = document.getElementById("syncBadge");
+    const syncText = document.getElementById("syncText");
+    const authBtn = document.getElementById("authBtn");
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+
+      let currentUser = null;
+      let unsubscribeCloud = null;
+      let applyingRemote = false;
+
+      window.__cadenceSetSyncHook((nextState) => {
+        if (!currentUser || applyingRemote) return;
+        const docRef = doc(db, "users", currentUser.uid, "appData", "cadenceState");
+        setDoc(docRef, nextState).catch(() => {
+          syncText.textContent = "Sync Error";
+          syncBadge.classList.remove("synced");
+        });
+      });
+
+      authBtn.addEventListener("click", async () => {
+        if (currentUser) await signOut(auth);
+        else {
+          try { await signInWithPopup(auth, provider); }
+          catch (err) { alert("Sign-in failed: " + (err.message || err)); }
+        }
+      });
+
+      onAuthStateChanged(auth, (user) => {
