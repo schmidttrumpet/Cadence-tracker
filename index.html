@@ -820,7 +820,7 @@
       authBtn.addEventListener("click", async () => {
         if (currentUser) await signOut(auth);
         else {
-          try { await signInWithPopup(auth, provider); }
+          try { await signInWithRedirect(auth, provider); }
           catch (err) { alert("Sign-in failed: " + (err.message || err)); }
         }
       });
