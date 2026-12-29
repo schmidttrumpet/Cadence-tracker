@@ -786,6 +786,25 @@ function renderWeekGrid(task, anchorDate, doneSet) {
     document.getElementById("yearSelect").addEventListener("change", (e) => { state.activeYear = Number(e.target.value); saveLocalAndSync(); render(); });
     document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
     document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
+    document.getElementById("categoriesBtn").addEventListener("click", () => {
+  buildCategoryInputs();
+  openModal("categoriesModal");
+});
+document.getElementById("saveCategoriesBtn").addEventListener("click", () => {
+  const next = { ...DEFAULT_CATEGORIES };
+  document.querySelectorAll("[data-cat-color]").forEach((inp) => {
+    const c = inp.dataset.catColor;
+    next[c] = inp.value.trim() || DEFAULT_CATEGORIES[c];
+  });
+  state.categories = next;
+  saveLocalAndSync();
+  render();
+  closeModal("categoriesModal");
+});
+document.getElementById("categoryFilter").addEventListener("change", (e) => {
+  categoryFilter = e.target.value;
+  render();
+});
     document.getElementById("saveTaskBtn").addEventListener("click", () => {
       const name = document.getElementById("taskName").value.trim();
       if (!name) return;
