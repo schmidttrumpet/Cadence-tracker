@@ -546,8 +546,8 @@ const weekAnchorByTask = {};
   return {
     activeYear: CURRENT_YEAR,
     tasks: [],
-    historyByYear: { [CURRENT_YEAR]: {} },
-    categories: { ...DEFAULT_CATEGORIES },
+historyByYear: p.historyByYear || { [CURRENT_YEAR]: {} },
+categories: { ...DEFAULT_CATEGORIES, ...(p.categories || {}) },
     updatedAt: Date.now()
   };
 }
