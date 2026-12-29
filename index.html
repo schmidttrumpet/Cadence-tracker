@@ -542,30 +542,30 @@ const weekAnchorByTask = {};
       return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     }
 
-    function emptyState() {
+   function emptyState() {
   return {
     activeYear: CURRENT_YEAR,
     tasks: [],
-historyByYear: p.historyByYear || { [CURRENT_YEAR]: {} },
-categories: { ...DEFAULT_CATEGORIES, ...(p.categories || {}) },
+    historyByYear: { [CURRENT_YEAR]: {} },
+    categories: { ...DEFAULT_CATEGORIES },
     updatedAt: Date.now()
   };
 }
-    }
 
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return emptyState();
-        const p = JSON.parse(raw);
-        return {
-          activeYear: p.activeYear || CURRENT_YEAR,
-          tasks: Array.isArray(p.tasks) ? p.tasks : [],
-          historyByYear: p.historyByYear || { [CURRENT_YEAR]: {} },
-          updatedAt: p.updatedAt || 0
-        };
-      } catch { return emptyState(); }
-    }
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    const p = JSON.parse(raw);
+    return {
+      activeYear: p.activeYear || CURRENT_YEAR,
+      tasks: Array.isArray(p.tasks) ? p.tasks : [],
+      historyByYear: p.historyByYear || { [CURRENT_YEAR]: {} },
+      categories: { ...DEFAULT_CATEGORIES, ...(p.categories || {}) },
+      updatedAt: p.updatedAt || 0
+    };
+  } catch { return emptyState(); }
+}
 
     let state = loadLocal();
 
