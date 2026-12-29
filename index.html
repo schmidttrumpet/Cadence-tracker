@@ -517,6 +517,15 @@
   <script>
     const STORAGE_KEY = "cadence_clean_v1";
     const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+    const DEFAULT_CATEGORIES = {
+  "#4f46e5": "Indigo",
+  "#0ea5e9": "Blue",
+  "#10b981": "Green",
+  "#f59e0b": "Amber",
+  "#ef4444": "Red",
+  "#8b5cf6": "Purple"
+};
+let categoryFilter = "All";
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     const NOW = new Date();
     const CURRENT_YEAR = NOW.getFullYear();
