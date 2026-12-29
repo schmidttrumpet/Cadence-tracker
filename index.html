@@ -652,7 +652,7 @@ function renderWeekGrid(task, anchorDate, doneSet) {
    render();
  };
  window.shiftPeriod = (id, delta) => {
-   if ((viewByTask[id] || "month") === "week") {
+   if ((viewByTask[id] || "week") === "week") {
      const cur = weekAnchorByTask[id]
        ? new Date(weekAnchorByTask[id] + "T12:00:00")
        : (state.activeYear === CURRENT_YEAR ? NOW : new Date(state.activeYear, 0, 1));
