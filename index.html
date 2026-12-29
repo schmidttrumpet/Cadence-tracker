@@ -805,6 +805,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
     }).join("")}</div>
   </section>
 `).join("")}</div>`;
+      }
 
     window.openModal = (id) => { if (id === "taskModal") buildSwatches(); document.getElementById(id).classList.add("open"); };
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
