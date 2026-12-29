@@ -665,6 +665,15 @@ function renderWeekGrid(task, anchorDate, doneSet) {
    }
    render();
  };
+    window.toggleDay = (id, iso) => {
+  if (!state.historyByYear[state.activeYear]) state.historyByYear[state.activeYear] = {};
+  const list = Array.isArray(state.historyByYear[state.activeYear][id]) ? [...state.historyByYear[state.activeYear][id]] : [];
+  const idx = list.indexOf(iso);
+  if (idx >= 0) list.splice(idx, 1); else list.push(iso);
+  state.historyByYear[state.activeYear][id] = list;
+  saveLocalAndSync();
+  render();
+};
     window.deleteTask = (id) => {
       if (!confirm("Delete this task?")) return;
       state.tasks = state.tasks.filter((t) => t.id !== id);
