@@ -543,7 +543,14 @@ const weekAnchorByTask = {};
     }
 
     function emptyState() {
-      return { activeYear: CURRENT_YEAR, tasks: [], historyByYear: { [CURRENT_YEAR]: {} }, updatedAt: Date.now() };
+  return {
+    activeYear: CURRENT_YEAR,
+    tasks: [],
+    historyByYear: { [CURRENT_YEAR]: {} },
+    categories: { ...DEFAULT_CATEGORIES },
+    updatedAt: Date.now()
+  };
+}
     }
 
     function loadLocal() {
