@@ -585,18 +585,36 @@ categories: { ...DEFAULT_CATEGORIES, ...(p.categories || {}) },
       if (typeof syncPush === "function") syncPush(state);
     }
 
-    function buildSwatches() {
-      const wrap = document.getElementById("colorSwatches");
-      wrap.innerHTML = COLORS.map((c) =>
-        `<button type="button" class="swatch ${c === selectedColor ? "selected" : ""}" style="background:${c}" data-color="${c}"></button>`
-      ).join("");
-      wrap.querySelectorAll(".swatch").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectedColor = btn.dataset.color;
-          buildSwatches();
-        });
-      });
-    }
+    function getCategoryLabel(color) {
+  return (state.categories && state.categories[color]) || DEFAULT_CATEGORIES[color] || "Category";
+}
+
+function buildSwatches() {
+  const wrap = document.getElementById("colorSwatches");
+  wrap.className = "swatch-grid";
+  wrap.innerHTML = COLORS.map((c) => `
+    <button type="button" class="swatch-opt ${c === selectedColor ? "selected" : ""}" data-color="${c}">
+      <span class="swatch-dot" style="background:${c}"></span>
+      <span>${esc(getCategoryLabel(c))}</span>
+    </button>
+  `).join("");
+  wrap.querySelectorAll(".swatch-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedColor = btn.dataset.color;
+      buildSwatches();
+    });
+  });
+}
+
+function buildCategoryInputs() {
+  const wrap = document.getElementById("categoryInputs");
+  wrap.innerHTML = COLORS.map((c) => `
+    <div class="cat-row">
+      <span class="swatch-dot" style="background:${c}"></span>
+      <input type="text" data-cat-color="${c}" value="${esc(getCategoryLabel(c))}" maxlength="24" placeholder="Category name" />
+    </div>
+  `).join("");
+}
     function startOfWeek(date) {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   d.setDate(d.getDate() - d.getDay());
