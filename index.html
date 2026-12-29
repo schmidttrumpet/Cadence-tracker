@@ -722,6 +722,7 @@ const filtered = state.tasks.filter((t) =>
              <div>
                <div class="task-title">${esc(t.name)}</div>
                <div class="task-meta">
+               <span class="cat-pill" style="background:${color}">${esc(getCategoryLabel(color))}</span>
                  <span>${esc(t.cadence || "Daily")}</span>
                  <span>·</span>
                  <span>${arr.length} / ${target}</span>
