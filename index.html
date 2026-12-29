@@ -677,10 +677,17 @@ function renderWeekGrid(task, anchorDate, doneSet) {
       document.getElementById("kpiRate").textContent = `${active ? Math.round(rateSum / active) : 0}%`;
       document.getElementById("kpiTargets").innerHTML = `${targetsMet} <span>/ ${active}</span>`;
 
-      const filtered = state.tasks.filter((t) =>
-        (cadenceFilter === "All" || (t.cadence || "Daily") === cadenceFilter) &&
-        (!searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase()))
-      );
+     const catSel = document.getElementById("categoryFilter");
+if (catSel) {
+  catSel.innerHTML = `<option value="All" ${categoryFilter === "All" ? "selected" : ""}>All Categories</option>` +
+    COLORS.map((c) => `<option value="${c}" ${categoryFilter === c ? "selected" : ""}>${esc(getCategoryLabel(c))}</option>`).join("");
+}
+
+const filtered = state.tasks.filter((t) =>
+  (cadenceFilter === "All" || (t.cadence || "Daily") === cadenceFilter) &&
+  (categoryFilter === "All" || (t.color || COLORS[0]) === categoryFilter) &&
+  (!searchQuery || t.name.toLowerCase().includes(searchQuery.toLowerCase()))
+);
 
       const area = document.getElementById("taskArea");
       if (!filtered.length) {
