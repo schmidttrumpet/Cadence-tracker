@@ -807,6 +807,7 @@ function renderWeekGrid(task, anchorDate, doneSet) {
           activeYear: remote.activeYear || CURRENT_YEAR,
           tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
           historyByYear: remote.historyByYear || { [CURRENT_YEAR]: {} },
+categories: { ...DEFAULT_CATEGORIES, ...(remote.categories || {}) },
           updatedAt: remoteTs || Date.now()
         };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
