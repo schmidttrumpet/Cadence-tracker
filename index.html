@@ -597,7 +597,7 @@ function renderWeekGrid(task, anchorDate, doneSet) {
         const target = Math.max(1, Number(t.target) || 365);
         const pct = Math.min(100, Math.round((arr.length / target) * 100));
         const mIdx = monthByTask[t.id] ?? (state.activeYear === CURRENT_YEAR ? NOW.getMonth() : 0);
-     const view = viewByTask[t.id] || "month";
+     const view = viewByTask[t.id] || "week";
      const anchor = weekAnchorByTask[t.id]
        ? new Date(weekAnchorByTask[t.id] + "T12:00:00")
        : (state.activeYear === CURRENT_YEAR ? NOW : new Date(state.activeYear, 0, 1));
