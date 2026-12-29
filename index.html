@@ -873,81 +873,81 @@ categories: { ...DEFAULT_CATEGORIES, ...(remote.categories || {}) },
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider,
-      signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider,
+    signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC_kcaxEzE0_vzjeEBDdcFrOWyYlAoO3VE",
-      authDomain: "cadence-b5a6f.firebaseapp.com",
-      projectId: "cadence-b5a6f",
-      storageBucket: "cadence-b5a6f.firebasestorage.app",
-      messagingSenderId: "56448545849",
-      appId: "1:56448545849:web:2160859096d103eb84c9e8",
-      measurementId: "G-PCSKB1T9J0"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyC_kcaxEzE0_vzjeEBDdcFrOWyYlAoO3VE",
+    authDomain: "cadence-b5a6f.firebaseapp.com",
+    projectId: "cadence-b5a6f",
+    storageBucket: "cadence-b5a6f.firebasestorage.app",
+    messagingSenderId: "56448545849",
+    appId: "1:56448545849:web:2160859096d103eb84c9e8",
+    measurementId: "G-PCSKB1T9J0"
+  };
 
-    const bridge = window.__cadenceBridge;
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+  const bridge = window.__cadenceBridge;
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
 
-    let currentUser = null;
-    let unsub = null;
-    let applyingRemote = false;
+  let currentUser = null;
+  let unsub = null;
+  let applyingRemote = false;
 
-    await setPersistence(auth, browserLocalPersistence).catch(() => {});
-    getRedirectResult(auth).catch((err) => {
-      bridge.setAuthUI({ mode: "err", text: "Auth Error", error: `Redirect error: ${err.code || err.message}` });
-    });
+  await setPersistence(auth, browserLocalPersistence).catch(() => {});
+  getRedirectResult(auth).catch((err) => {
+    bridge.setAuthUI({ mode: "err", text: "Auth Error", error: `Redirect error: ${err.code || err.message}` });
+  });
 
-    bridge.setSyncHook((nextState) => {
-      if (!currentUser || applyingRemote) return;
-      setDoc(doc(db, "users", currentUser.uid, "appData", "cadenceState"), nextState, { merge: true })
-        .catch((err) => bridge.setAuthUI({ mode: "err", text: "Sync Error", error: `Write failed: ${err.code || err.message}` }));
-    });
+  bridge.setSyncHook((nextState) => {
+    if (!currentUser || applyingRemote) return;
+    setDoc(doc(db, "users", currentUser.uid, "appData", "cadenceState"), nextState, { merge: true })
+      .catch((err) => bridge.setAuthUI({ mode: "err", text: "Sync Error", error: `Write failed: ${err.code || err.message}` }));
+  });
 
-    bridge.setTrigger(async () => {
-      if (currentUser) { await signOut(auth); return; }
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        const code = err?.code || "";
-        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-          await signInWithRedirect(auth, provider);
-          return;
-        }
-        bridge.setAuthUI({ mode: "err", text: "Sign-In Failed", error: `Sign-in failed (${code || err.message}).` });
-      }
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (unsub) { unsub(); unsub = null; }
-      if (!user) {
-        bridge.setAuthUI({ mode: "local", text: "Local Only" });
+  bridge.setTrigger(async () => {
+    if (currentUser) { await signOut(auth); return; }
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      const code = err?.code || "";
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        await signInWithRedirect(auth, provider);
         return;
       }
-      bridge.setAuthUI({ mode: "ok", text: `Synced: ${(user.email || "Cloud").split("@")[0]}` });
+      bridge.setAuthUI({ mode: "err", text: "Sign-In Failed", error: `Sign-in failed (${code || err.message}).` });
+    }
+  });
 
-      const ref = doc(db, "users", user.uid, "appData", "cadenceState");
-      unsub = onSnapshot(ref, (snap) => {
-        if (!snap.exists()) {
-          const local = bridge.getState();
-          if (local.tasks.length) setDoc(ref, local, { merge: true }).catch(() => {});
-          return;
-        }
-        applyingRemote = true;
-        bridge.applyRemoteIfNewer(snap.data());
-        applyingRemote = false;
-      }, (err) => {
-        bridge.setAuthUI({ mode: "err", text: "Sync Error", error: `Listener failed: ${err.code || err.message}` });
-      });
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (unsub) { unsub(); unsub = null; }
+    if (!user) {
+      bridge.setAuthUI({ mode: "local", text: "Local Only" });
+      return;
+    }
+    bridge.setAuthUI({ mode: "ok", text: `Synced: ${(user.email || "Cloud").split("@")[0]}` });
+
+    const ref = doc(db, "users", user.uid, "appData", "cadenceState");
+    unsub = onSnapshot(ref, (snap) => {
+      if (!snap.exists()) {
+        const local = bridge.getState();
+        if (local.tasks.length) setDoc(ref, local, { merge: true }).catch(() => {});
+        return;
+      }
+      applyingRemote = true;
+      bridge.applyRemoteIfNewer(snap.data());
+      applyingRemote = false;
+    }, (err) => {
+      bridge.setAuthUI({ mode: "err", text: "Sync Error", error: `Listener failed: ${err.code || err.message}` });
     });
-  </script>
+  });
+</script>
 </body>
 </html>
