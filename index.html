@@ -624,12 +624,7 @@ function getSelectedReminderDays() {
 return Array.from(document.querySelectorAll("#reminderDaysPicker input:checked")).map((el) => el.value);
 }
 
- {
-const set = new Set(Array.isArray(days) ? days : []);
-document.querySelectorAll("#reminderDaysPicker input").forEach((el) => {
-el.checked = set.has(el.value);
-});
-}
+ 
 function buildGoogleCalUrl(task) {
       const timeVal = task.reminderTime || "8:00";
       const [hh, mm] = timeVal.split(":").map((n) => String(Number(n) || 0).padStart(2, "0"));
