@@ -223,6 +223,16 @@
   flex-shrink: 0;
 }
 .category-group-count {
+  .category-group.dragging { opacity: 0.45; }
+.category-group.drag-over { outline: 2px dashed var(--indigo); outline-offset: 6px; border-radius: var(--radius); }
+.drag-handle {
+  cursor: grab;
+  color: var(--muted);
+  font-size: 0.9rem;
+  user-select: none;
+  padding: 2px 6px;
+}
+.drag-handle:active { cursor: grabbing; }
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
@@ -592,6 +602,7 @@ const weekAnchorByTask = {};
     tasks: [],
     historyByYear: { [CURRENT_YEAR]: {} },
     categories: { ...DEFAULT_CATEGORIES },
+    categoryOrder: [...COLORS],
     updatedAt: Date.now()
   };
 }
@@ -606,6 +617,7 @@ function loadLocal() {
       tasks: Array.isArray(p.tasks) ? p.tasks : [],
       historyByYear: p.historyByYear || { [CURRENT_YEAR]: {} },
       categories: { ...DEFAULT_CATEGORIES, ...(p.categories || {}) },
+      categoryOrder: Array.isArray(p.categoryOrder) ? p.categoryOrder : [...COLORS],
       updatedAt: p.updatedAt || 0
     };
   } catch { return emptyState(); }
@@ -779,7 +791,7 @@ const filtered = state.tasks.filter((t) =>
       }
 
      
-       const groups = [];
+const groups = [];
 const groupMap = new Map();
 
 filtered.forEach((t) => {
@@ -790,6 +802,13 @@ filtered.forEach((t) => {
     groups.push(grp);
   }
   groupMap.get(color).tasks.push(t);
+});
+
+const order = Array.isArray(state.categoryOrder) ? state.categoryOrder : COLORS;
+groups.sort((a, b) => {
+  const ia = order.indexOf(a.color);
+  const ib = order.indexOf(b.color);
+  return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
 });
 
 area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
@@ -1016,7 +1035,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
           tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
           historyByYear: remote.historyByYear || { [CURRENT_YEAR]: {} },
           categories: { ...DEFAULT_CATEGORIES, ...(remote.categories || {}) },
-          updatedAt: remoteTs || Date.now()
+categoryOrder: Array.isArray(remote.categoryOrder) ? remote.categoryOrder : [...COLORS],          updatedAt: remoteTs || Date.now()
         };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         render();
