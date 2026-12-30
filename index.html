@@ -531,6 +531,14 @@
         <label>Accent Color</label>
         <div id="colorSwatches" class="swatches"></div>
       </div>
+      <div class="field">
+        <label>Accent Color</label>
+        <div id="colorSwatches" class="swatches"></div>
+      </div>
+      <div class="field">
+        <label for="taskCategoryName">Category Name (for selected color)</label>
+        <input id="taskCategoryName" type="text" maxlength="24" placeholder="e.g., Brass, Cardio, Admin" />
+      </div>
       <div class="modal-foot">
         <button class="btn" type="button" onclick="closeModal('taskModal')">Cancel</button>
         <button id="saveTaskBtn" class="btn btn-primary" type="button">Add Task</button>
@@ -648,6 +656,7 @@ function buildGoogleCalUrl(task) {
       const rrule = (days.length && freq !== "MONTHLY")
         ? `RRULE:FREQ=${freq};BYDAY=${days.join(",")}`
         : `RRULE:FREQ=${freq}`;
+const dates = `${y}${m}${day}T${hh}${mm}00/${ey}${em}${eday}T${eh}${emin}00`;
 
       const params = new URLSearchParams({
         action: "TEMPLATE",
@@ -865,7 +874,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
   }
   document.getElementById(id).classList.add("open");
 };
-    window.editTask = (id) => {
+   window.editTask = (id) => {
       const task = state.tasks.find((t) => t.id === id);
       if (!task) return;
       editingTaskId = id;
@@ -874,10 +883,10 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       document.getElementById("taskName").value = task.name || "";
       document.getElementById("taskCadence").value = task.cadence || "Daily";
       document.getElementById("taskTarget").value = task.target || 365;
-      
+      selectedColor = task.color || COLORS[0];
+      buildSwatches();
       const catInput = document.getElementById("taskCategoryName");
       if (catInput) catInput.value = getCategoryLabel(selectedColor);
-      openModal("taskModal");
       openModal("taskModal");
     };
     window.closeModal = (id) => {
