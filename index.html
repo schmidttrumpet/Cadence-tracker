@@ -640,10 +640,10 @@ function buildGoogleCalUrl(task) {
       const eh = String(endDate.getHours()).padStart(2, "0");
       const emin = String(endDate.getMinutes()).padStart(2, "0");
 
-      const dates = `${y}${m}${day}T${hh}${mm}00/${ey}${em}${eday}T${eh}${emin}00`;
       const cadence = task.cadence || "Daily";
       const freq = cadence === "Weekly" ? "WEEKLY" : (cadence === "Monthly" ? "MONTHLY" : "DAILY");
-      const days = Array.isArray(task.reminderDays) ? task.reminderDays.filter((dc) => REMINDER_DAY_CODES.includes(dc)) : [];
+      const validCodes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+      const days = Array.isArray(task.reminderDays) ? task.reminderDays.filter((dc) => validCodes.includes(dc)) : [];
       const rrule = (days.length && freq !== "MONTHLY")
         ? `RRULE:FREQ=${freq};BYDAY=${days.join(",")}`
         : `RRULE:FREQ=${freq}`;
