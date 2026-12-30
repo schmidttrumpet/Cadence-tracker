@@ -809,12 +809,36 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
 `).join("")}</div>`;
       }
 
-    window.openModal = (id) => { if (id === "taskModal") buildSwatches(); document.getElementById(id).classList.add("open"); };
-    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
-    window.setTaskView = (id, view) => {
-   viewByTask[id] = view;
-   render();
- };
+   window.openModal = (id) => {
+  if (id === "taskModal" && !editingTaskId) {
+    document.querySelector("#taskModal h3").textContent = "New Task";
+    document.getElementById("saveTaskBtn").textContent = "Add Task";
+    document.getElementById("taskName").value = "";
+    document.getElementById("taskCadence").value = "Daily";
+    document.getElementById("taskTarget").value = "365";
+    selectedColor = COLORS[0];
+    buildSwatches();
+  }
+  document.getElementById(id).classList.add("open");
+};
+
+window.editTask = (id) => {
+  const task = state.tasks.find((t) => t.id === id);
+  if (!task) return;
+  editingTaskId = id;
+  document.querySelector("#taskModal h3").textContent = "Edit Task";
+  document.getElementById("saveTaskBtn").textContent = "Save Changes";
+  document.getElementById("taskName").value = task.name || "";
+  document.getElementById("taskCadence").value = task.cadence || "Daily";
+  document.getElementById("taskTarget").value = task.target || 365;
+  selectedColor = task.color || COLORS[0];
+  buildSwatches();
+  openModal("taskModal");
+};
+    window.closeModal = (id) => {
+  document.getElementById(id).classList.remove("open");
+  if (id === "taskModal") editingTaskId = null;
+};
  window.shiftPeriod = (id, delta) => {
    if ((viewByTask[id] || "week") === "week") {
      const cur = weekAnchorByTask[id]
