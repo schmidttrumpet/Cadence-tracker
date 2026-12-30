@@ -792,6 +792,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
                 <button type="button" class="view-btn ${view === "week" ? "active" : ""}" onclick="setTaskView('${t.id}','week')">Week</button>
                 <button type="button" class="view-btn ${view === "month" ? "active" : ""}" onclick="setTaskView('${t.id}','month')">Month</button>
               </div>
+              <button class="btn" type="button" onclick="editTask('${t.id}')">Edit</button>
               <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
             </div>
           </div>
