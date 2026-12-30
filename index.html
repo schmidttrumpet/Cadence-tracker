@@ -537,10 +537,7 @@
      <label class="day-chip"><input type="checkbox" value="FR" />Fri</label>
      <label class="day-chip"><input type="checkbox" value="SA" />Sat</label>
    </div>
- </div>
-   <label for="taskReminderTime">Reminder Time (optional, for Google Calendar)</label>
-   <input id="taskReminderTime" type="time" />
- </div>
+ 
       <div class="field">
         <label>Accent Color</label>
         <div id="colorSwatches" class="swatches"></div>
@@ -647,7 +644,7 @@ el.checked = set.has(el.value);
 });
 }
 function buildGoogleCalUrl(task) {
-      const timeVal = task.reminderTime || "20:00";
+      const timeVal = task.reminderTime || "8:00";
       const [hh, mm] = timeVal.split(":").map((n) => String(Number(n) || 0).padStart(2, "0"));
       const d = new Date();
       const y = d.getFullYear();
@@ -882,7 +879,6 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
         document.getElementById("taskName").value = "";
         document.getElementById("taskCadence").value = "Daily";
         document.getElementById("taskTarget").value = "365";
-        document.getElementById("taskReminderTime").value = "";
         selectedColor = COLORS[0];
         buildSwatches();
       }
@@ -898,7 +894,6 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       document.getElementById("taskName").value = task.name || "";
       document.getElementById("taskCadence").value = task.cadence || "Daily";
       document.getElementById("taskTarget").value = task.target || 365;
-      document.getElementById("taskReminderTime").value = task.reminderTime || "";
       setSelectedReminderDays(task.reminderDays);
       selectedColor = task.color || COLORS[0];
       buildSwatches();
@@ -984,8 +979,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       if (!name) return;
       const cadence = document.getElementById("taskCadence").value;
       const target = Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365));
-      const reminderTime = const reminderDays = getSelectedReminderDays(); document.getElementById("taskReminderTime").value || "";
-
+      
       if (editingTaskId) {
         task.reminderDays = reminderDays;
         const task = state.tasks.find((t) => t.id === editingTaskId);
@@ -994,7 +988,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
           task.cadence = cadence;
           task.target = target;
           task.color = selectedColor;
-          task.reminderTime = reminderTime;
+          
         }
       } else {
         state.tasks.push({
