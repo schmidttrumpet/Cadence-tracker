@@ -660,18 +660,18 @@ function buildGoogleCalUrl(task) {
 
       const dates = `${y}${m}${day}T${hh}${mm}00/${ey}${em}${eday}T${eh}${emin}00`;
       const cadence = task.cadence || "Daily";
-const freq = cadence === "Weekly" ? "WEEKLY" : (cadence === "Monthly" ? "MONTHLY" : "DAILY");
-const days = Array.isArray(task.reminderDays) ? task.reminderDays.filter((d) => REMINDER_DAY_CODES.includes(d)) : [];
-const rrule = days.length ? `RRULE:FREQ=${freq};BYDAY=${days.join(",")}` : `RRULE:FREQ=${freq}`;
+      const freq = cadence === "Weekly" ? "WEEKLY" : (cadence === "Monthly" ? "MONTHLY" : "DAILY");
+      const days = Array.isArray(task.reminderDays) ? task.reminderDays.filter((dc) => REMINDER_DAY_CODES.includes(dc)) : [];
+      const rrule = (days.length && freq !== "MONTHLY")
+        ? `RRULE:FREQ=${freq};BYDAY=${days.join(",")}`
+        : `RRULE:FREQ=${freq}`;
 
-const params = new URLSearchParams({
+      const params = new URLSearchParams({
         action: "TEMPLATE",
         text: task.name || "Cadence Task",
         dates,
         recur: rrule,
         details: `Cadence check-in (${cadence}): https://schmidttrumpet.github.io/Cadence-tracker/`
-      });
-      return `https://calendar.google.com/calendar/render?${params.toString()}`;
       });
       return `https://calendar.google.com/calendar/render?${params.toString()}`;
     }
