@@ -446,7 +446,6 @@
       <div class="toolbar">
      <button id="authBtn" class="btn" type="button">Sign in with Google</button>
      <select id="yearSelect" aria-label="Year"></select>
-     <button id="reminderBtn" class="btn icon-btn" type="button" title="Reminder" aria-label="Reminder">🔔</button>
      <button id="categoriesBtn" class="btn" type="button">Categories</button>
      <span id="syncPill" class="sync-pill"><span class="dot"></span><span id="syncLabel">Checking sync…</span></span>
      <button id="newTaskBtn" class="btn btn-primary" type="button">+ New Task</button>
@@ -512,6 +511,10 @@
         <input id="taskTarget" type="number" min="1" max="366" value="365" />
       </div>
       <div class="field">
+   <label for="taskReminderTime">Reminder Time (optional, for Google Calendar)</label>
+   <input id="taskReminderTime" type="time" />
+ </div>
+      <div class="field">
         <label>Accent Color</label>
         <div id="colorSwatches" class="swatches"></div>
       </div>
@@ -532,19 +535,6 @@
     </div>
   </div>
 </div>
-  <div id="reminderModal" class="modal-bg">
-    <div class="modal">
-      <h3>Daily Reminder</h3>
-      <div class="field">
-        <label for="reminderTime">Reminder Time</label>
-        <input id="reminderTime" type="time" value="20:00" />
-      </div>
-      <div class="modal-foot">
-        <button class="btn" type="button" onclick="closeModal('reminderModal')">Close</button>
-        <button id="icsBtn" class="btn btn-primary" type="button">Download .ics</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const STORAGE_KEY = "cadence_clean_v1";
@@ -617,7 +607,34 @@ function loadLocal() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       if (typeof syncPush === "function") syncPush(state);
     }
+function buildGoogleCalUrl(task) {
+      const timeVal = task.reminderTime || "20:00";
+      const [hh, mm] = timeVal.split(":").map((n) => String(Number(n) || 0).padStart(2, "0"));
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
 
+      const endDate = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(hh), Number(mm) + 15);
+      const ey = endDate.getFullYear();
+      const em = String(endDate.getMonth() + 1).padStart(2, "0");
+      const eday = String(endDate.getDate()).padStart(2, "0");
+      const eh = String(endDate.getHours()).padStart(2, "0");
+      const emin = String(endDate.getMinutes()).padStart(2, "0");
+
+      const dates = `${y}${m}${day}T${hh}${mm}00/${ey}${em}${eday}T${eh}${emin}00`;
+      const cadence = task.cadence || "Daily";
+      const freq = cadence === "Weekly" ? "WEEKLY" : (cadence === "Monthly" ? "MONTHLY" : "DAILY");
+
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: task.name || "Cadence Task",
+        dates,
+        recur: `RRULE:FREQ=${freq}`,
+        details: `Cadence check-in (${cadence}): https://schmidttrumpet.github.io/Cadence-tracker/`
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
     function getCategoryLabel(color) {
   return (state.categories && state.categories[color]) || DEFAULT_CATEGORIES[color] || "Category";
 }
@@ -792,6 +809,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
                 <button type="button" class="view-btn ${view === "week" ? "active" : ""}" onclick="setTaskView('${t.id}','week')">Week</button>
                 <button type="button" class="view-btn ${view === "month" ? "active" : ""}" onclick="setTaskView('${t.id}','month')">Month</button>
               </div>
+              <button class="btn" type="button" onclick="openTaskReminder('${t.id}')" title="Add to Google Calendar">Remind</button>
               <button class="btn" type="button" onclick="editTask('${t.id}')">Edit</button>
               <button class="btn btn-danger" type="button" onclick="deleteTask('${t.id}')">Delete</button>
             </div>
@@ -810,35 +828,49 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       }
 
    window.openModal = (id) => {
-  if (id === "taskModal" && !editingTaskId) {
-    document.querySelector("#taskModal h3").textContent = "New Task";
-    document.getElementById("saveTaskBtn").textContent = "Add Task";
-    document.getElementById("taskName").value = "";
-    document.getElementById("taskCadence").value = "Daily";
-    document.getElementById("taskTarget").value = "365";
-    selectedColor = COLORS[0];
-    buildSwatches();
-  }
-  document.getElementById(id).classList.add("open");
-};
+      if (id === "taskModal" && !editingTaskId) {
+        document.querySelector("#taskModal h3").textContent = "New Task";
+        document.getElementById("saveTaskBtn").textContent = "Add Task";
+        document.getElementById("taskName").value = "";
+        document.getElementById("taskCadence").value = "Daily";
+        document.getElementById("taskTarget").value = "365";
+        document.getElementById("taskReminderTime").value = "";
+        selectedColor = COLORS[0];
+        buildSwatches();
+      }
+      document.getElementById(id).classList.add("open");
+    };
 
-window.editTask = (id) => {
-  const task = state.tasks.find((t) => t.id === id);
-  if (!task) return;
-  editingTaskId = id;
-  document.querySelector("#taskModal h3").textContent = "Edit Task";
-  document.getElementById("saveTaskBtn").textContent = "Save Changes";
-  document.getElementById("taskName").value = task.name || "";
-  document.getElementById("taskCadence").value = task.cadence || "Daily";
-  document.getElementById("taskTarget").value = task.target || 365;
-  selectedColor = task.color || COLORS[0];
-  buildSwatches();
-  openModal("taskModal");
-};
+    window.editTask = (id) => {
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task) return;
+      editingTaskId = id;
+      document.querySelector("#taskModal h3").textContent = "Edit Task";
+      document.getElementById("saveTaskBtn").textContent = "Save Changes";
+      document.getElementById("taskName").value = task.name || "";
+      document.getElementById("taskCadence").value = task.cadence || "Daily";
+      document.getElementById("taskTarget").value = task.target || 365;
+      document.getElementById("taskReminderTime").value = task.reminderTime || "";
+      selectedColor = task.color || COLORS[0];
+      buildSwatches();
+      openModal("taskModal");
+    };
+
     window.closeModal = (id) => {
-  document.getElementById(id).classList.remove("open");
-  if (id === "taskModal") editingTaskId = null;
-};
+      document.getElementById(id).classList.remove("open");
+      if (id === "taskModal") editingTaskId = null;
+    };
+
+    window.setTaskView = (id, view) => {
+      viewByTask[id] = view;
+      render();
+    };
+
+    window.openTaskReminder = (id) => {
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task) return;
+      window.open(buildGoogleCalUrl(task), "_blank", "noopener,noreferrer");
+    };
  window.shiftPeriod = (id, delta) => {
    if ((viewByTask[id] || "week") === "week") {
      const cur = weekAnchorByTask[id]
@@ -876,65 +908,61 @@ window.editTask = (id) => {
     document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); render(); });
     document.getElementById("yearSelect").addEventListener("change", (e) => { state.activeYear = Number(e.target.value); saveLocalAndSync(); render(); });
     document.getElementById("newTaskBtn").addEventListener("click", () => openModal("taskModal"));
-    document.getElementById("reminderBtn").addEventListener("click", () => openModal("reminderModal"));
     document.getElementById("categoriesBtn").addEventListener("click", () => {
-  buildCategoryInputs();
-  openModal("categoriesModal");
-});
-document.getElementById("saveCategoriesBtn").addEventListener("click", () => {
-  const next = { ...DEFAULT_CATEGORIES };
-  document.querySelectorAll("[data-cat-color]").forEach((inp) => {
-    const c = inp.dataset.catColor;
-    next[c] = inp.value.trim() || DEFAULT_CATEGORIES[c];
-  });
-  state.categories = next;
-  saveLocalAndSync();
-  render();
-  closeModal("categoriesModal");
-});
-document.getElementById("categoryFilter").addEventListener("change", (e) => {
-  categoryFilter = e.target.value;
-  render();
-});
-    document.getElementById("saveTaskBtn").addEventListener("click", () => {
-  const name = document.getElementById("taskName").value.trim();
-  if (!name) return;
-  const cadence = document.getElementById("taskCadence").value;
-  const target = Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365));
-
-  if (editingTaskId) {
-    const task = state.tasks.find((t) => t.id === editingTaskId);
-    if (task) {
-      task.name = name;
-      task.cadence = cadence;
-      task.target = target;
-      task.color = selectedColor;
-    }
-  } else {
-    state.tasks.push({
-      id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      name,
-      cadence,
-      target,
-      color: selectedColor
+      buildCategoryInputs();
+      openModal("categoriesModal");
     });
-  }
 
-  editingTaskId = null;
-  document.getElementById("taskName").value = "";
-  saveLocalAndSync();
-  render();
-  closeModal("taskModal");
-});
+    document.getElementById("saveCategoriesBtn").addEventListener("click", () => {
+      const next = { ...DEFAULT_CATEGORIES };
+      document.querySelectorAll("[data-cat-color]").forEach((inp) => {
+        const c = inp.dataset.catColor;
+        next[c] = inp.value.trim() || DEFAULT_CATEGORIES[c];
+      });
+      state.categories = next;
+      saveLocalAndSync();
+      render();
+      closeModal("categoriesModal");
+    });
 
-    document.getElementById("icsBtn").addEventListener("click", () => {
-      const [hh, mm] = (document.getElementById("reminderTime").value || "20:00").split(":");
-      const dt = toISO(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()).replace(/-/g, "") + "T" + hh + mm + "00";
-      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",`UID:cadence-${Date.now()}@local`,`DTSTAMP:${dt}Z`,`DTSTART:${dt}`,"RRULE:FREQ=DAILY","SUMMARY:Cadence Check-in","END:VEVENT","END:VCALENDAR"].join("\r\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-      a.download = "cadence-reminder.ics"; a.click();
-      closeModal("reminderModal");
+    document.getElementById("categoryFilter").addEventListener("change", (e) => {
+      categoryFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById("saveTaskBtn").addEventListener("click", () => {
+      const name = document.getElementById("taskName").value.trim();
+      if (!name) return;
+      const cadence = document.getElementById("taskCadence").value;
+      const target = Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365));
+      const reminderTime = document.getElementById("taskReminderTime").value || "";
+
+      if (editingTaskId) {
+        const task = state.tasks.find((t) => t.id === editingTaskId);
+        if (task) {
+          task.name = name;
+          task.cadence = cadence;
+          task.target = target;
+          task.color = selectedColor;
+          task.reminderTime = reminderTime;
+        }
+      } else {
+        state.tasks.push({
+          id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name,
+          cadence,
+          target,
+          color: selectedColor,
+          reminderTime
+        });
+      }
+
+      editingTaskId = null;
+      document.getElementById("taskName").value = "";
+      document.getElementById("taskReminderTime").value = "";
+      saveLocalAndSync();
+      render();
+      closeModal("taskModal");
     });
 
     let authTrigger = null;
@@ -952,7 +980,7 @@ document.getElementById("categoryFilter").addEventListener("change", (e) => {
           activeYear: remote.activeYear || CURRENT_YEAR,
           tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
           historyByYear: remote.historyByYear || { [CURRENT_YEAR]: {} },
-categories: { ...DEFAULT_CATEGORIES, ...(remote.categories || {}) },
+          categories: { ...DEFAULT_CATEGORIES, ...(remote.categories || {}) },
           updatedAt: remoteTs || Date.now()
         };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -969,10 +997,9 @@ categories: { ...DEFAULT_CATEGORIES, ...(remote.categories || {}) },
       }
     };
 
+    buildSwatches();
     render();
   </script>
-
- <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import {
     getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider,
