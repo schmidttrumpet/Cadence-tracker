@@ -20,6 +20,7 @@
       --danger: #dc2626;
       --radius: 16px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      
     }
 
     * { box-sizing: border-box; }
@@ -678,7 +679,7 @@ function buildSwatches() {
       if (catInput) catInput.value = getCategoryLabel(selectedColor);
     });
   });
-
+}
 function buildCategoryInputs() {
   const wrap = document.getElementById("categoryInputs");
   wrap.innerHTML = COLORS.map((c) => `
@@ -858,13 +859,14 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
     document.getElementById("taskCadence").value = "Daily";
     document.getElementById("taskTarget").value = "365";
     document.getElementById("taskCategoryName").value = getCategoryLabel(COLORS[0]);
-    selectedColor = COLORS[0];
-    buildSwatches();
     <div class="field">
-        <label for="taskCategoryName">Category Name (for selected color)</label>
-        <input id="taskCategoryName" type="text" maxlength="24" placeholder="e.g., Brass, Cardio, Admin" />
-      </div>
-  }
+     <label>Accent Color</label>
+     <div id="colorSwatches" class="swatches"></div>
+   </div>
+   <div class="field">
+     <label for="taskCategoryName">Category Name (for selected color)</label>
+     <input id="taskCategoryName" type="text" maxlength="24" placeholder="e.g., Brass, Cardio, Admin" />
+   </div>
   document.getElementById(id).classList.add("open");
 };
     window.editTask = (id) => {
@@ -878,10 +880,13 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       document.getElementById("taskTarget").value = task.target || 365;
       selectedColor = task.color || COLORS[0];
       buildSwatches();
-      
+selectedColor = task.color || COLORS[0];
+      buildSwatches();
+      const catInput = document.getElementById("taskCategoryName");
+      if (catInput) catInput.value = getCategoryLabel(selectedColor);
+      openModal("taskModal");
       openModal("taskModal");
     };
-document.getElementById("taskCategoryName").value = getCategoryLabel(selectedColor);
     window.closeModal = (id) => {
       document.getElementById(id).classList.remove("open");
       if (id === "taskModal") editingTaskId = null;
