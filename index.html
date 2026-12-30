@@ -674,9 +674,10 @@ function buildSwatches() {
     btn.addEventListener("click", () => {
       selectedColor = btn.dataset.color;
       buildSwatches();
+      const catInput = document.getElementById("taskCategoryName");
+      if (catInput) catInput.value = getCategoryLabel(selectedColor);
     });
   });
-}
 
 function buildCategoryInputs() {
   const wrap = document.getElementById("categoryInputs");
@@ -856,8 +857,13 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
     document.getElementById("taskName").value = "";
     document.getElementById("taskCadence").value = "Daily";
     document.getElementById("taskTarget").value = "365";
+    document.getElementById("taskCategoryName").value = getCategoryLabel(COLORS[0]);
     selectedColor = COLORS[0];
     buildSwatches();
+    <div class="field">
+        <label for="taskCategoryName">Category Name (for selected color)</label>
+        <input id="taskCategoryName" type="text" maxlength="24" placeholder="e.g., Brass, Cardio, Admin" />
+      </div>
   }
   document.getElementById(id).classList.add("open");
 };
@@ -872,9 +878,10 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       document.getElementById("taskTarget").value = task.target || 365;
       selectedColor = task.color || COLORS[0];
       buildSwatches();
+      
       openModal("taskModal");
     };
-
+document.getElementById("taskCategoryName").value = getCategoryLabel(selectedColor);
     window.closeModal = (id) => {
       document.getElementById(id).classList.remove("open");
       if (id === "taskModal") editingTaskId = null;
@@ -971,6 +978,12 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
           target,
           color: selectedColor,
         });
+      }
+
+      const catInput = document.getElementById("taskCategoryName");
+      const nextCatName = (catInput ? catInput.value : "").trim();
+      if (nextCatName) {
+        state.categories = { ...DEFAULT_CATEGORIES, ...(state.categories || {}), [selectedColor]: nextCatName };
       }
 
       editingTaskId = null;
