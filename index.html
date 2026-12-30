@@ -897,18 +897,35 @@ document.getElementById("categoryFilter").addEventListener("change", (e) => {
   render();
 });
     document.getElementById("saveTaskBtn").addEventListener("click", () => {
-      const name = document.getElementById("taskName").value.trim();
-      if (!name) return;
-      state.tasks.push({
-        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        name,
-        cadence: document.getElementById("taskCadence").value,
-        target: Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365)),
-        color: selectedColor
-      });
-      document.getElementById("taskName").value = "";
-      saveLocalAndSync(); render(); closeModal("taskModal");
+  const name = document.getElementById("taskName").value.trim();
+  if (!name) return;
+  const cadence = document.getElementById("taskCadence").value;
+  const target = Math.max(1, Math.min(366, Number(document.getElementById("taskTarget").value) || 365));
+
+  if (editingTaskId) {
+    const task = state.tasks.find((t) => t.id === editingTaskId);
+    if (task) {
+      task.name = name;
+      task.cadence = cadence;
+      task.target = target;
+      task.color = selectedColor;
+    }
+  } else {
+    state.tasks.push({
+      id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name,
+      cadence,
+      target,
+      color: selectedColor
     });
+  }
+
+  editingTaskId = null;
+  document.getElementById("taskName").value = "";
+  saveLocalAndSync();
+  render();
+  closeModal("taskModal");
+});
 
     document.getElementById("icsBtn").addEventListener("click", () => {
       const [hh, mm] = (document.getElementById("reminderTime").value || "20:00").split(":");
