@@ -858,15 +858,11 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
     document.getElementById("taskName").value = "";
     document.getElementById("taskCadence").value = "Daily";
     document.getElementById("taskTarget").value = "365";
-    document.getElementById("taskCategoryName").value = getCategoryLabel(COLORS[0]);
-    <div class="field">
-     <label>Accent Color</label>
-     <div id="colorSwatches" class="swatches"></div>
-   </div>
-   <div class="field">
-     <label for="taskCategoryName">Category Name (for selected color)</label>
-     <input id="taskCategoryName" type="text" maxlength="24" placeholder="e.g., Brass, Cardio, Admin" />
-   </div>
+    selectedColor = COLORS[0];
+    buildSwatches();
+    const catInput = document.getElementById("taskCategoryName");
+    if (catInput) catInput.value = getCategoryLabel(COLORS[0]);
+  }
   document.getElementById(id).classList.add("open");
 };
     window.editTask = (id) => {
@@ -878,10 +874,7 @@ area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
       document.getElementById("taskName").value = task.name || "";
       document.getElementById("taskCadence").value = task.cadence || "Daily";
       document.getElementById("taskTarget").value = task.target || 365;
-      selectedColor = task.color || COLORS[0];
-      buildSwatches();
-selectedColor = task.color || COLORS[0];
-      buildSwatches();
+      
       const catInput = document.getElementById("taskCategoryName");
       if (catInput) catInput.value = getCategoryLabel(selectedColor);
       openModal("taskModal");
