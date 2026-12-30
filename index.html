@@ -223,7 +223,15 @@
   flex-shrink: 0;
 }
 .category-group-count {
-  .category-group.dragging { opacity: 0.45; }
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.category-group.dragging { opacity: 0.45; }
 .category-group.drag-over { outline: 2px dashed var(--indigo); outline-offset: 6px; border-radius: var(--radius); }
 .drag-handle {
   cursor: grab;
@@ -537,10 +545,7 @@
         <input id="taskTarget" type="number" min="1" max="366" value="365" />
       </div>
  
-      <div class="field">
-        <label>Accent Color</label>
-        <div id="colorSwatches" class="swatches"></div>
-      </div>
+  
       <div class="field">
         <label>Accent Color</label>
         <div id="colorSwatches" class="swatches"></div>
@@ -836,8 +841,7 @@ groups.sort((a, b) => {
   return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
 });
 
-area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
-  <section class="category-group" data-group-color="${grp.color}">
+area.innerHTML = `<div class="category-groups">${groups.map((grp, grpIdx) => `  <section class="category-group" data-group-color="${grp.color}">
     <div class="category-group-header">
       <div class="category-group-title">
         <span class="category-group-dot" style="background:${grp.color}"></span>
