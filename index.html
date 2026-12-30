@@ -249,16 +249,24 @@
   border-radius: 999px;
   padding: 2px 9px;
 }
-    .task-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .task-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-    .task-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .task-left { display: flex; align-items: center; gap: 14px; }
+    .task-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.task-card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.task-top > * {
+  min-width: 0;
+}    .task-left { display: flex; align-items: center; gap: 14px; }
     .task-badge {
       width: 36px;
       height: 36px;
