@@ -568,6 +568,31 @@
 </div>
 
   <script>
+    window.moveCategoryGroup = (color, delta) => {
+      const visibleColors = Array.from(
+        document.querySelectorAll("#taskArea .category-group")
+      ).map((el) => el.dataset.groupColor);
+
+      const base = Array.from(
+        new Set([
+          ...(Array.isArray(state.categoryOrder) ? state.categoryOrder : []),
+          ...visibleColors,
+          ...COLORS
+        ])
+      );
+
+      const idx = base.indexOf(color);
+      if (idx === -1) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= base.length) return;
+
+      base.splice(idx, 1);
+      base.splice(targetIdx, 0, color);
+
+      state.categoryOrder = base;
+      saveLocalAndSync();
+      render();
+    };
     const STORAGE_KEY = "cadence_clean_v1";
     const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
     const DEFAULT_CATEGORIES = {
@@ -812,14 +837,17 @@ groups.sort((a, b) => {
 });
 
 area.innerHTML = `<div class="category-groups">${groups.map((grp) => `
-  <section class="category-group">
+  <section class="category-group" data-group-color="${grp.color}">
     <div class="category-group-header">
       <div class="category-group-title">
         <span class="category-group-dot" style="background:${grp.color}"></span>
         <span>${esc(grp.label)}</span>
       </div>
-      <span class="category-group-count">${grp.tasks.length}</span>
-    </div>
+<div style="display:flex;align-items:center;gap:6px;">
+        <span class="category-group-count">${grp.tasks.length}</span>
+        <button class="btn" type="button" style="padding:3px 8px;font-size:0.78rem;" onclick="moveCategoryGroup('${grp.color}', -1)" ${grpIdx === 0 ? "disabled" : ""} title="Move category up">↑</button>
+        <button class="btn" type="button" style="padding:3px 8px;font-size:0.78rem;" onclick="moveCategoryGroup('${grp.color}', 1)" ${grpIdx === groups.length - 1 ? "disabled" : ""} title="Move category down">↓</button>
+      </div>    </div>
     <div class="task-list">${grp.tasks.map((t) => {
       const arr = Array.isArray(yearMap[t.id]) ? yearMap[t.id] : [];
       const set = new Set(arr);
