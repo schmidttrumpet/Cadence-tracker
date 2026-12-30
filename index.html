@@ -665,18 +665,13 @@ const days = Array.isArray(task.reminderDays) ? task.reminderDays.filter((d) => 
 const rrule = days.length ? `RRULE:FREQ=${freq};BYDAY=${days.join(",")}` : `RRULE:FREQ=${freq}`;
 
 const params = new URLSearchParams({
-  action: "TEMPLATE",
-  text: task.name || "Cadence Task",
-  dates,
-  recur: rrule,
-  details: `Cadence check-in (${cadence}): https://schmidttrumpet.github.io/Cadence-tracker/`
-});
-return `https://calendar.google.com/calendar/render?${params.toString()}`;
         action: "TEMPLATE",
         text: task.name || "Cadence Task",
         dates,
-        recur: `RRULE:FREQ=${freq}`,
+        recur: rrule,
         details: `Cadence check-in (${cadence}): https://schmidttrumpet.github.io/Cadence-tracker/`
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
       });
       return `https://calendar.google.com/calendar/render?${params.toString()}`;
     }
